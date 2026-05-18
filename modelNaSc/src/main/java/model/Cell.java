@@ -35,4 +35,17 @@ public class Cell {
             setSpeed(distance);
         }
     }
+
+    @Override
+
+    String toString(){
+        String s ="";
+        String state="";
+        if (this.isEmpty){
+            state = "empty";
+        }else{
+            state = "filled";
+        }
+        return " This cell have a speed of" + speed + "and its state is " + state;
+    }
 }
