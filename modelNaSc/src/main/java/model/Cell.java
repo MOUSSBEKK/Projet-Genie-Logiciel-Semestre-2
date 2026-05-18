@@ -22,12 +22,7 @@ public class Cell {
         return this.speed;
     }
     public void setSpeed(int newSpeed){
-        if(newSpeed<0){
-            this.speed=0;
-        }
-        else {
-            this.speed = newSpeed;
-        }
+        this.speed = Math.max(newSpeed, 0);
     }
 
     public void accelerate(int maxSpeed){
