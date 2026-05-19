@@ -4,35 +4,38 @@ import java.util.UUID;
 
 public class AlgorithmicRegulator {
 
-
     private String regulatorId;
     private List<TrafficSensor> managedSensors;
-
-  // AJOUTER UNE LISTE DE TOUT LES PANNEAUX DU GRAPH AUTOROUTE ET LA CLASS BLACKBOX PLUS TARD POUR DES SOUCIS ETHIQUES
-
-
+    private List<VariableMessageSign> managedSigns;
+    private BlackBox blackBox;
     private double criticalDensityThreshold;
     private int speedReductionStep;
     private int minimumSafeSpeed;
     private int defaultSpeedLimit;
-
-
     private boolean manualOverrideActive;
-    private boolean anomalyDetectionEnabled;  // SASSURE DE REGARDER SES COLLEGES CAPTEURS POUR CHECKER SI IL DIS PAS NIMPORTE QUOI
+    private boolean anomalyDetectionEnabled;
 
-    public AlgorithmicRegulator(double criticalDensityThreshold, int speedReductionStep , int minimumSafeSpeed , int defaultSpeedLimit,  List<TrafficSensor> managedsensors) {
+
+    public AlgorithmicRegulator(double criticalDensityThreshold, int speedReductionStep, int minimumSafeSpeed, int defaultSpeedLimit, List<TrafficSensor> managedSensors, List<VariableMessageSign> managedSigns, BlackBox blackBox) {
+
         this.regulatorId = UUID.randomUUID().toString();
         this.criticalDensityThreshold = criticalDensityThreshold;
         this.speedReductionStep = speedReductionStep;
         this.minimumSafeSpeed = minimumSafeSpeed;
         this.defaultSpeedLimit = defaultSpeedLimit;
-        this.managedSensors = managedsensors;
+        this.managedSensors = managedSensors;
+        this.managedSigns = managedSigns;
+        this.blackBox = blackBox;
         this.manualOverrideActive = false;
         this.anomalyDetectionEnabled = true;
     }
 
 
 
+
+    public String getRegulatorId() {
+        return regulatorId;
+    }
 
     @Override
 

@@ -2,9 +2,11 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="7df769f1-773e-4566-b556-bcbf63d293a3" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/models/VariableMessageSign.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/models/BlackBox.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/models/AlgorithmicRegulator.java" beforeDir="false" afterPath="$PROJECT_DIR$/models/AlgorithmicRegulator.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/TrafficSensor.java" beforeDir="false" afterPath="$PROJECT_DIR$/models/TrafficSensor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/VariableMessageSign.java" beforeDir="false" afterPath="$PROJECT_DIR$/models/VariableMessageSign.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

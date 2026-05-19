@@ -10,6 +10,7 @@ public class TrafficSensor {
     // SAVOIR SUR QUEL TRONCONS IL EST ET SAVOIR A QUEL PANNEAU IL EST RATTACHER DONC IMPLEMNTER CES CLASSS VITES
 
 
+
     private int vehicleCount;
     private double measuredAverageSpeed;
     private double currentDensity;
