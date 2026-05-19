@@ -1,15 +1,13 @@
-import java.awt.font.TransformAttribute;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class TrafficSensor {
 
-
     private String sensorId;
 
-    // SAVOIR SUR QUEL TRONCONS IL EST ET SAVOIR A QUEL PANNEAU IL EST RATTACHER DONC IMPLEMNTER CES CLASSS VITES
+    //AJOUTER LA ROUTE SUR LEQUEL IL EST ( l'arête)
 
-
+    private VariableMessageSign associatedSign;
 
     private int vehicleCount;
     private double measuredAverageSpeed;
@@ -19,52 +17,43 @@ public class TrafficSensor {
     private double tamperMultiplier;
     private boolean isConnected;
 
-
     private LocalDateTime lastMeasurementTimestamp;
 
+    // Constructor updated to include spatial dependencies
+    public TrafficSensor( VariableMessageSign variableMessageSign, int vehicleCount , double measuredAverageSpeed, double currentDensity) {
 
-    public TrafficSensor() {
+
         this.sensorId = UUID.randomUUID().toString();
+        this.associatedSign = variableMessageSign;
+        this.vehicleCount = vehicleCount;
+        this.measuredAverageSpeed = measuredAverageSpeed;
+        this.currentDensity = currentDensity;
         this.isCompromised = false;
         this.isConnected = true;
         this.tamperMultiplier = 1.0;
     }
 
-
-
-
-
     @Override
-
-    public String toString(){
-
-        return " The sensor " + sensorId + " count " + vehicleCount + " vehicules " + " mesure " + measuredAverageSpeed + " averagespeed " + " with a density of " + currentDensity + " status  : " + isConnected;
+    public String toString() {
+        return "The sensor " + sensorId + " counts " + vehicleCount +
+                " vehicles, measures " + measuredAverageSpeed +
+                " average speed with a density of " + currentDensity +
+                ", status: " + (isConnected ? "Online" : "Offline");
     }
 
-
-
     @Override
-
-    public boolean equals( Object obj){
-
-        if ( this == obj){
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
 
-        if (!(obj instanceof TrafficSensor) || obj == null){
+        if (!(obj instanceof TrafficSensor) || obj == null) {
             return false;
         }
 
         TrafficSensor other = (TrafficSensor) obj;
 
-        return other.sensorId == this.sensorId;
-
+        // FIXED: Always use .equals() to compare Strings in Java, never ==
+        return this.sensorId.equals(other.sensorId);
     }
-
-
-
-
-
-
-
 }

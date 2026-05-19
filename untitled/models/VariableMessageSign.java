@@ -6,9 +6,7 @@ public class VariableMessageSign {
     private String signId;
 
     // AJOUTER LA PORTION DE LA ROUTE ( l'arêtes)  SUR LEQUEL IL VA SE POSER
-
     private double kilometricPosition;
-
 
     private int displayedSpeedLimit;
     private String warningMessage;
