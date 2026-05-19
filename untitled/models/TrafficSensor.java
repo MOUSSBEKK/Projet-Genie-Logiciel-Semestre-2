@@ -4,21 +4,21 @@ import java.util.UUID;
 
 public class TrafficSensor {
 
-    // 1. Identification & Spatial Dependency
+
     private String sensorId;
 
+    // SAVOIR SUR QUEL TRONCONS IL EST ET SAVOIR A QUEL PANNEAU IL EST RATTACHER DONC IMPLEMNTER CES CLASSS VITES
 
-    // 2. Simulation Cycle Data
+
     private int vehicleCount;
     private double measuredAverageSpeed;
     private double currentDensity;
 
-    // 3. State & Cybersecurity
     private boolean isCompromised;
     private double tamperMultiplier;
     private boolean isConnected;
 
-    // 4. Traceability
+
     private LocalDateTime lastMeasurementTimestamp;
 
 
