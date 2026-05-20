@@ -5,7 +5,7 @@ public class TrafficSensor {
 
     private String sensorId;
 
-    //AJOUTER LA ROUTE SUR LEQUEL IL EST ( l'arête)
+    private Edge associatedEdge; // Le tronçon sur lequel se trouve le capteur
 
     private VariableMessageSign associatedSign;
 
@@ -19,7 +19,7 @@ public class TrafficSensor {
 
     private LocalDateTime lastMeasurementTimestamp;
 
-    // Constructor updated to include spatial dependencies
+
     public TrafficSensor( VariableMessageSign variableMessageSign, int vehicleCount , double measuredAverageSpeed, double currentDensity) {
 
 

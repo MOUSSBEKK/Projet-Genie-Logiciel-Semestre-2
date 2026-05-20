@@ -5,7 +5,8 @@ public class VariableMessageSign {
 
     private String signId;
 
-    // AJOUTER LA PORTION DE LA ROUTE ( l'arêtes)  SUR LEQUEL IL VA SE POSER
+    private Edge associatedEdge; // Le tronçon sur lequel se trouve le panneau
+
     private double kilometricPosition;
 
     private int displayedSpeedLimit;

@@ -60,7 +60,7 @@ public class AlgorithmicRegulator {
 
         AlgorithmicRegulator other = (AlgorithmicRegulator) obj;
 
-        return other.regulatorId== this.regulatorId;
+        return this.regulatorId.equals(other.regulatorId);
 
     }
 
