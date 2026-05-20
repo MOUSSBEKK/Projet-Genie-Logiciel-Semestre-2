@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/GI_S2.iml" filepath="$PROJECT_DIR$/.idea/GI_S2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/graphe/graphe.iml" filepath="$PROJECT_DIR$/graphe/graphe.iml" />
     </modules>
   </component>
 </project>
