@@ -53,7 +53,6 @@ public class TrafficSensor {
 
         TrafficSensor other = (TrafficSensor) obj;
 
-        // FIXED: Always use .equals() to compare Strings in Java, never ==
         return this.sensorId.equals(other.sensorId);
     }
 }

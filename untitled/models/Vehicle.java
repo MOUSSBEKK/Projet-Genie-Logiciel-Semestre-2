@@ -30,8 +30,6 @@ public class Vehicle {
 
 
 
-
-
     
 
     @Override
@@ -41,7 +39,6 @@ public class Vehicle {
         return " Vehicle num " + id + " in position " + positionInEdge + " has the currentspeed of " + currentSpeed + " desire to drive at the speed of " + desiredSpeed + " has a reaction time of " + reactionTime + " has an obedience rate of " + obedienceRate + " its behavior is " + behavior;
 
     }
-
 
 
 
@@ -67,7 +64,6 @@ public class Vehicle {
 
     @Override
     public int hashCode() {
-        // Use the same field(s) used in equals()
         return Integer.hashCode(id);
     }
 
