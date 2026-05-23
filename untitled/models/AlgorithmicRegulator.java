@@ -122,5 +122,5 @@ public class AlgorithmicRegulator {
     public String toString() {
         return "AlgorithmicRegulator [" + regulatorId.substring(0, 8) + "...] | " + "Managed Sensors: " + managedSensors.size() + " | " + "Managed signs: " + managedSigns.size() + " | " + "Critical Treshold: " + criticalDensityThreshold + " | " + "Step reduction of speed: " + speedReductionStep;
     }
-    
+
 }
