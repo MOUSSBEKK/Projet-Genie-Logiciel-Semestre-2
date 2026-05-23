@@ -4,67 +4,97 @@ public class VariableMessageSign {
 
 
     private String signId;
-
-    private Edge associatedEdge; // Le tronçon sur lequel se trouve le panneau
-
-    private double kilometricPosition;
-
+    private Cell locationCell;
     private int displayedSpeedLimit;
     private String warningMessage;
     private boolean isCompromised;
     private int maliciousSpeedLimit;
 
 
-    public VariableMessageSign(double position , int displayedSpeedLimit , boolean isCompromised) {
-
+    public VariableMessageSign(Cell locationCell, int defaultSpeedLimit) {
         this.signId = UUID.randomUUID().toString();
-        this.kilometricPosition = position;
-        this.displayedSpeedLimit = displayedSpeedLimit;
-        this.isCompromised = isCompromised;
+        this.locationCell = locationCell;
+        this.displayedSpeedLimit = defaultSpeedLimit;
         this.warningMessage = "";
+        this.isCompromised = false;
+        this.maliciousSpeedLimit = 0;
     }
 
-
-    public int getDisplayedSpeedLimit() {
-        return this.displayedSpeedLimit;
-    }
-
-    public double getKilometricPosition() {
-        return kilometricPosition;
-    }
 
     public String getSignId() {
         return signId;
     }
 
+    public Cell getLocationCell() {
+        return locationCell;
+    }
 
+    public int getDisplayedSpeedLimit() {
+        return displayedSpeedLimit;
+    }
 
-    @Override
+    public String getWarningMessage() {
+        return warningMessage;
+    }
 
-    public String toString(){
+    public boolean isCompromised() {
+        return isCompromised;
+    }
 
-        return " The VMS " + signId + " display this speed : " + displayedSpeedLimit + " its status : " + isCompromised;
+    public int getMaliciousSpeedLimit() {
+        return maliciousSpeedLimit;
     }
 
 
+    public void setLocationCell(Cell locationCell) {
+        this.locationCell = locationCell;
+    }
+
+    public void setDisplayedSpeedLimit(int displayedSpeedLimit) {
+        this.displayedSpeedLimit = displayedSpeedLimit;
+    }
+
+    public void setWarningMessage(String warningMessage) {
+        this.warningMessage = warningMessage;
+    }
+
+    public void setCompromised(boolean compromised) {
+        isCompromised = compromised;
+    }
+
+    public void setMaliciousSpeedLimit(int maliciousSpeedLimit) {
+        this.maliciousSpeedLimit = maliciousSpeedLimit;
+    }
+
+
+
     @Override
+    public String toString() {
+        String position = (locationCell != null) ? "x=" + locationCell.getX() + ", y=" + locationCell.getY() : "Not placed";
+        String status = isCompromised ? "[Hacked - Fake limit: " + maliciousSpeedLimit + "]" : "[Secured]";
 
-    public boolean equals( Object obj){
+        return "VMS [" + signId.substring(0, 8) + "...] " +
+                "in (" + position + ") | " +
+                "Displayed Limit: " + displayedSpeedLimit + " | " +
+                "Message: '" + warningMessage + "' | " +
+                "Status: " + status;
+    }
 
-        if ( this == obj){
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
-
-        if (!(obj instanceof VariableMessageSign) || obj == null){
+        if (!(obj instanceof VariableMessageSign) || obj == null) {
             return false;
         }
-
         VariableMessageSign other = (VariableMessageSign) obj;
-
-        return other.signId == this.signId;
-
+        return this.signId.equals(other.signId);
     }
 
-
+    @Override
+    public int hashCode() {
+        return signId.hashCode();
+    }
 
 }
