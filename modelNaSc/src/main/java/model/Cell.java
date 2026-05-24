@@ -1,10 +1,16 @@
 package model;
 
+import java.util.Random;
+
 public class Cell {
     // maxSpeed will be an attribute of the road
     private int speed;
     // A cell is either empty or contains one car
     private boolean isEmpty;
+    // Corresponds to the randomization step : probability that the car speed will decrement at each update
+    private float brakeProb;
+    // for randomization, shared for mem usage
+    private static final Random random = new Random();
 
     public Cell(){
         this.isEmpty =true;
@@ -16,6 +22,14 @@ public class Cell {
     }
     public void setEmpty(boolean empty){
         this.isEmpty = empty;
+    }
+
+    public double getBrakeProb() {
+        return brakeProb;
+    }
+
+    public void setBrakeProb(float brakeProb) {
+        this.brakeProb = brakeProb;
     }
 
     public int getSpeed(){
@@ -36,10 +50,14 @@ public class Cell {
         }
     }
 
-    @Override
+    public void randomize(){
+        if(!isEmpty && speed>0 && random.nextFloat()<brakeProb){
+            speed--;
+        }
+    }
 
-    String toString(){
-        String s ="";
+    @Override
+    public String toString(){
         String state="";
         if (this.isEmpty){
             state = "empty";
