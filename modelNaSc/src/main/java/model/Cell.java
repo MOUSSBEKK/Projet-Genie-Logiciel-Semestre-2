@@ -8,16 +8,16 @@ public class Cell {
     // A cell is either empty or contains one car
     private boolean isEmpty;
     // Corresponds to the randomization step : probability that the car speed will decrement at each update
-    private float brakeProb;
+    private double brakeProb;
     // for randomization, shared for mem usage
     private static final Random random = new Random();
 
-    public Cell(boolean isEmpty, int speed, float brakeProb){
+    public Cell(boolean isEmpty, int speed, double brakeProb){
         this.isEmpty =isEmpty;
         this.speed=speed;
         this.brakeProb = brakeProb;
     }
-    public Cell(float brakeProb){
+    public Cell(double brakeProb){
         this(true,0,brakeProb);
     }
 
@@ -28,11 +28,11 @@ public class Cell {
         this.isEmpty = empty;
     }
 
-    public float getBrakeProb() {
+    public double getBrakeProb() {
         return brakeProb;
     }
 
-    public void setBrakeProb(float brakeProb) {
+    public void setBrakeProb(double brakeProb) {
         this.brakeProb = brakeProb;
     }
 

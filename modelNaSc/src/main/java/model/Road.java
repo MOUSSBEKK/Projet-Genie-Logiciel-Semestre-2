@@ -1,13 +1,11 @@
 package model;
 
-import java.util.Random;
-
 public class Road {
     private int length;
     private int maxSpeed;
     private Cell[] cells;
 
-    public Road(int length, int maxSpeed, float brakeProb){
+    public Road(int length, int maxSpeed, double brakeProb){
         this.length = length;
         this.maxSpeed = maxSpeed;
         this.cells = new Cell[length];
