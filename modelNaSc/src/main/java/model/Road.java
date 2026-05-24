@@ -40,4 +40,32 @@ public class Road {
     public void setCells(Cell[] cells) {
         this.cells = cells;
     }
+
+    public void placeCar(int pos, int speed){
+        if(cells[pos].isEmpty()){
+            cells[pos].setEmpty(false);
+            cells[pos].setSpeed(speed);
+        }
+    }
+
+    public void reset(){
+        for (int i = 0; i<length; i++){
+            cells[i].setEmpty(true);
+            cells[i].setSpeed(0);
+        }
+    }
+
+    /**
+     * fills the road with equally spaced cars
+     * @param carCount number of cars to add
+     */
+    public void fill(int carCount){
+        reset();
+        int space = length/carCount;
+        for (int i = 0; i<carCount; i++){
+            placeCar(i*space, 0);
+        }
+    }
+
+
 }
