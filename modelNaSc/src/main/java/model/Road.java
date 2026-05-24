@@ -67,5 +67,45 @@ public class Road {
         }
     }
 
+    /**
+     * Helper to calculate the distance to the next car for the slowDown() method of cells
+     * @param pos position of current car
+     * @return the distance to the next car, the length of the cells array if there is none
+     */
+    private int distanceToNextCar(int pos){
+        for (int i=0; i<length; i++){
+            if(!cells[(pos + i) % length].isEmpty()){
+                return i;
+            }
+        }
+        return length; // returns length if no other car is found
+    }
 
+    /**
+     * A complete step of the sim using the 4 rules
+     */
+    public void step(){
+        // Create a new array to avoid updates based on already moved cars
+        Cell[] next = new Cell[length];
+        for (int i=0; i<length; i++){
+            Cell c = cells[i];
+            next[i]= new Cell(c.isEmpty(),c.getSpeed(),c.getBrakeProb());
+        }
+
+        for (int i=0; i<length; i++){
+            if(!cells[i].isEmpty()){
+                next[i].accelerate(maxSpeed);
+                next[i].slowDown(distanceToNextCar(i));
+                next[i].randomize();
+
+                int newPos = (i+next[i].getSpeed()) % length;
+                next[newPos].setEmpty(false);
+                next[newPos].setSpeed(next[i].getSpeed());
+
+                next[i].setEmpty(true);
+                next[i].setSpeed(0);
+            }
+        }
+        this.cells=next;
+    }
 }
