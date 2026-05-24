@@ -108,4 +108,21 @@ public class Road {
         }
         this.cells=next;
     }
+
+    /**
+     * toString method for roads
+     * Empty cells are represented as '.', and cars are represented by their speed digit
+     */
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        for (Cell cell : cells) {
+            if (cell.isEmpty()) {
+                sb.append('.');
+            } else {
+                sb.append(cell.getSpeed());
+            }
+        }
+        return sb.toString();
+    }
 }
