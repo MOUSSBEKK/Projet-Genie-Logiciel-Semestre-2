@@ -49,8 +49,8 @@ public class Cell {
         }
     }
     public void slowDown(int distance){
-        if(speed>distance){
-            setSpeed(distance);
+        if(speed>=distance){
+            setSpeed(distance-1);
         }
     }
 
@@ -68,6 +68,6 @@ public class Cell {
         }else{
             state = "filled";
         }
-        return " This cell have a speed of" + speed + "and its state is " + state;
+        return speed + " ; " + state;
     }
 }
