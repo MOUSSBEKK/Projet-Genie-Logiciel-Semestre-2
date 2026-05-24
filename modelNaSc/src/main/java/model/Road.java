@@ -2,16 +2,20 @@ package model;
 
 public class Road {
     private int length;
+    private int laneCount;
     private int maxSpeed;
-    private Cell[] cells;
+    private Cell[][] cells;
 
-    public Road(int length, int maxSpeed, double brakeProb){
+    public Road(int laneCount, int length, int maxSpeed, double brakeProb){
+        this.laneCount = laneCount;
         this.length = length;
         this.maxSpeed = maxSpeed;
-        this.cells = new Cell[length];
+        this.cells = new Cell[laneCount][length];
 
-        for (int i = 0 ; i<length ; i++){
-            cells[i] = new Cell(brakeProb);
+        for (int i = 0; i<laneCount; i++){
+            for (int j = 0 ; j<length ; j++){
+                cells[i][j] = new Cell(brakeProb);
+            }
         }
     }
 
@@ -31,48 +35,54 @@ public class Road {
         this.maxSpeed = maxSpeed;
     }
 
-    public Cell[] getCells() {
+    public Cell[][] getCells() {
         return cells;
     }
 
-    public void setCells(Cell[] cells) {
+    public void setCells(Cell[][] cells) {
         this.cells = cells;
     }
 
-    public void placeCar(int pos, int speed){
-        if(cells[pos].isEmpty()){
-            cells[pos].setEmpty(false);
-            cells[pos].setSpeed(speed);
+    public void placeCar(int lane, int pos, int speed){
+        if(cells[lane][pos].isEmpty()){
+            cells[lane][pos].setEmpty(false);
+            cells[lane][pos].setSpeed(speed);
         }
     }
 
     public void reset(){
-        for (int i = 0; i<length; i++){
-            cells[i].setEmpty(true);
-            cells[i].setSpeed(0);
+        for (int i = 0; i<laneCount; i++){
+            for (int j = 0; j<length; j++){
+                cells[i][j].setEmpty(true);
+                cells[i][j].setSpeed(0);
+            }
         }
+
     }
 
     /**
      * fills the road with equally spaced cars
      * @param carCount number of cars to add
+     * @param lane lane to fill
      */
-    public void fill(int carCount){
+    public void fill(int lane, int carCount){
         reset();
         double space = (double) length / carCount;
+
         for (int i = 0; i < carCount; i++) {
-            placeCar((int) Math.round(i * space) % length, 0);
+            placeCar(lane,(int) Math.round(i * space) % length, 0);
         }
     }
 
     /**
      * Helper to calculate the distance to the next car for the slowDown() method of cells
+     * @param lane lane of the current car
      * @param pos position of current car
      * @return the distance to the next car, the length of the cells array if there is none
      */
-    private int distanceToNextCar(int pos){
+    private int distanceToNextCar(int lane, int pos){
         for (int i=1; i<length; i++){
-            if(!cells[(pos + i) % length].isEmpty()){
+            if(!cells[lane][(pos + i) % length].isEmpty()){
                 return i;
             }
         }
@@ -83,20 +93,24 @@ public class Road {
      * A complete step of the sim using the 4 rules
      */
     public void step(){
-        Cell[] next = new Cell[length];
-        for (int i = 0; i < length; i++){
-            next[i] = new Cell(cells[i].getBrakeProb());
+        Cell[][] next = new Cell[laneCount][length];
+        for (int i = 0; i < laneCount; i++){
+            for (int j=0; j<length; j++){
+                next[i][j] = new Cell(cells[i][j].getBrakeProb());
+            }
         }
 
-        for (int i = 0; i < length; i++){
-            if(!cells[i].isEmpty()){
-                cells[i].accelerate(maxSpeed);
-                cells[i].slowDown(distanceToNextCar(i));
-                cells[i].randomize();
+        for (int i = 0; i < laneCount; i++){
+            for (int j=0; j<length; j++){
+                if(!cells[i][j].isEmpty()){
+                    cells[i][j].accelerate(maxSpeed);
+                    cells[i][j].slowDown(distanceToNextCar(i,j));
+                    cells[i][j].randomize();
 
-                int newPos = (i + cells[i].getSpeed()) % length;
-                next[newPos].setEmpty(false);
-                next[newPos].setSpeed(cells[i].getSpeed());
+                    int newPos = (j + cells[i][j].getSpeed()) % length;
+                    next[i][newPos].setEmpty(false);
+                    next[i][newPos].setSpeed(cells[i][j].getSpeed());
+                }
             }
         }
         this.cells = next;
@@ -109,13 +123,22 @@ public class Road {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        for (Cell cell : cells) {
-            if (cell.isEmpty()) {
-                sb.append('.');
-            } else {
-                sb.append(cell.getSpeed());
+        sb.repeat('=',length);
+        sb.append('\n');
+        for (int i = 0; i < laneCount; i++){
+            for (int j=0; j<length; j++){
+                if (cells[i][j].isEmpty()) {
+                    sb.append('.');
+                } else {
+                    sb.append(cells[i][j].getSpeed());
+                }
+            }
+            if(i < laneCount-1){
+                sb.append('\n');
             }
         }
+        sb.append('\n');
+        sb.repeat('=',length);
         return sb.toString();
     }
 }
