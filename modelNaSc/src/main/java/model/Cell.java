@@ -12,9 +12,10 @@ public class Cell {
     // for randomization, shared for mem usage
     private static final Random random = new Random();
 
-    public Cell(){
+    public Cell(float brakeProb){
         this.isEmpty =true;
         this.speed=0;
+        this.brakeProb = brakeProb;
     }
 
     public boolean isEmpty(){
