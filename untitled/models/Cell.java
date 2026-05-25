@@ -25,7 +25,7 @@ public class Cell {
     }
 
     public boolean isEmpty(){
-        return this.isEmpty;
+        return this.vehicle == null;
     }
     public void setEmpty(boolean empty){
         this.isEmpty = empty;

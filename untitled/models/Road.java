@@ -118,6 +118,7 @@ public class Road {
             for (int j = 0; j < length; j++){
                 Cell c = cells[i][j];
                 afterOvertake[i][j] = new Cell(c.isEmpty(), c.getSpeed(), c.getBrakeProb());
+                afterOvertake[i][j].setVehicle(c.getVehicle());
             }
 
         // Overtaking phase
@@ -204,6 +205,7 @@ public class Road {
                     int newPos = (j + afterOvertake[i][j].getSpeed()) % length;
                     next[i][newPos].setEmpty(false);
                     next[i][newPos].setSpeed(afterOvertake[i][j].getSpeed());
+                    next[i][newPos].setVehicle(afterOvertake[i][j].getVehicle());
                 }
             }
         }
@@ -217,22 +219,37 @@ public class Road {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.repeat('=',length);
-        sb.append('\n');
-        for (int i = 0; i < laneCount; i++){
-            for (int j=0; j<length; j++){
+
+        for (int i = 0; i < laneCount; i++) {
+            sb.append("Voie ").append(i).append(" |");
+
+            for (int j = 0; j < length; j++) {
                 if (cells[i][j].isEmpty()) {
-                    sb.append('.');
+                    sb.append(" . ");
                 } else {
-                    sb.append(cells[i][j].getSpeed());
+                    Vehicle v = cells[i][j].getVehicle();
+
+                    // SÉCURITÉ : On vérifie que le véhicule n'est pas null
+                    if (v != null) {
+                        Behavior behavior = v.getBehavior();
+
+                        if (behavior == Behavior.AGGRESSIVE) {
+                            sb.append(" A ");
+                        } else if (behavior == Behavior.CALM) {
+                            sb.append(" C ");
+                        } else if (behavior == Behavior.CRAZY) {
+                            sb.append(" Z ");
+                        } else {
+                            sb.append(" V ");
+                        }
+                    } else {
+                        // Si c'est une vieille voiture générée par placeCar() (sans objet)
+                        sb.append(" X ");
+                    }
                 }
             }
-            if(i < laneCount-1){
-                sb.append('\n');
-            }
+            sb.append("|\n");
         }
-        sb.append('\n');
-        sb.repeat('=',length);
         return sb.toString();
     }
 }

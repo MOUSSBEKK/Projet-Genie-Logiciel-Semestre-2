@@ -98,12 +98,4 @@ public class TrafficSensor {
     }
 
 
-    @Override
-    public String toString() {
-        // Sécurité pour éviter un NullPointerException si la cellule n'est pas encore assignée
-        String position = (targetCell != null) ? "x=" + targetCell.getX() + ", y=" + targetCell.getY() : "Non placé";
-
-        return "TrafficSensor [" + sensorId.substring(0, 8) + "...] " + "located in  (" + position + ") | " +"Véhicles: " + vehicleCount + " | " +"Average speed: " + measuredAverageSpeed + " | " +"Status: " + (isConnected ? "Online" : "Offline");
-    }
-
 }

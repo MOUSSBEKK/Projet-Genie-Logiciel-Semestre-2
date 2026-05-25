@@ -68,17 +68,6 @@ public class VariableMessageSign {
 
 
 
-    @Override
-    public String toString() {
-        String position = (locationCell != null) ? "x=" + locationCell.getX() + ", y=" + locationCell.getY() : "Not placed";
-        String status = isCompromised ? "[Hacked - Fake limit: " + maliciousSpeedLimit + "]" : "[Secured]";
-
-        return "VMS [" + signId.substring(0, 8) + "...] " +
-                "in (" + position + ") | " +
-                "Displayed Limit: " + displayedSpeedLimit + " | " +
-                "Message: '" + warningMessage + "' | " +
-                "Status: " + status;
-    }
 
     @Override
     public boolean equals(Object obj) {
