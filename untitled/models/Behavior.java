@@ -1,6 +1,6 @@
 public enum Behavior{
     CALM,
-    STRESSED,
+    DISTRACTED,
     PANICKED,
     CRAZY
 }

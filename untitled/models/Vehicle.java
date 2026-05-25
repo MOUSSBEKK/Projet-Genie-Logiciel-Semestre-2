@@ -1,3 +1,5 @@
+import java.util.Random;
+
 public abstract class Vehicle {
 
     private static int counter = 0;
@@ -9,9 +11,15 @@ public abstract class Vehicle {
     private Behavior behavior;
     private VehicleType type;
     private VehicleState state;
+    private int x ;
+    private int y;
+    private int acceleration;
+    private int deceleration;
+    private Random random = new Random();
 
 
-    public Vehicle(int currentSpeed, int maxSpeed, float reactionTime, float obedienceRate, Behavior behavior, VehicleType type, VehicleState state) {
+
+    public Vehicle(int currentSpeed, int maxSpeed, float reactionTime, float obedienceRate, Behavior behavior, VehicleType type, VehicleState state , int x , int y , int acceleration , int deceleration) {
         counter++;
         this.id = counter;
         this.currentSpeed = currentSpeed;
@@ -21,6 +29,10 @@ public abstract class Vehicle {
         this.behavior = behavior;
         this.type = type;
         this.state = state;
+        this.x = x;
+        this.y = y;
+        this.acceleration = acceleration;
+        this.deceleration = deceleration;
     }
 
 
@@ -86,6 +98,67 @@ public abstract class Vehicle {
     public void setState(VehicleState state) {
         this.state = state;
     }
+
+
+    public void calculateNextSpeed( int distanceToAhead ){
+        int L_sa = this.currentSpeed +2 ; // distance dacceleration safe
+        int L_sk = this.currentSpeed + 1 ; // distance pour garder sa vitesse
+        int L_sd = this.currentSpeed ; // distance pour commencer le freinage
+
+        int nextSpeed = this.currentSpeed;
+        boolean itbrakes = false;
+
+
+        if ( distanceToAhead >= L_sa){
+            nextSpeed = Math.min(this.currentSpeed + this.acceleration , this.maxSpeed);
+        }
+        else if ( distanceToAhead >= L_sk && distanceToAhead < L_sa){
+
+            nextSpeed = currentSpeed;
+        }
+        else if ( distanceToAhead >= L_sd && distanceToAhead < L_sk){
+
+            nextSpeed = Math.max(this.currentSpeed - this.acceleration , 0 );
+            itbrakes = true;
+        }
+        else if ( distanceToAhead < L_sd){
+            nextSpeed = 0;
+            itbrakes = true;
+
+        }
+        double probabilityR = 0.05;
+
+        if ( this.behavior == behavior.CALM){
+            probabilityR = 0.02;
+        }
+        else if ( this.behavior == behavior.DISTRACTED){
+            probabilityR = 0.10;
+        }
+        else if ( this.behavior == behavior.PANICKED){
+            probabilityR = 0.15;
+        }
+        else if ( this.behavior == behavior.CRAZY){
+            probabilityR = 0.35;
+        }
+
+        if (!itbrakes && random.nextDouble() < probabilityR){
+
+            nextSpeed = Math.max(nextSpeed - this.acceleration , 0);
+        }
+
+        this.currentSpeed = nextSpeed;
+
+
+        if ( this.currentSpeed == 0){
+            this.state = VehicleState.STOPPED;
+        }else{
+            this.state = VehicleState.GOOD_CONDITION;
+        }
+
+    }
+
+
+
 
 
     @Override
