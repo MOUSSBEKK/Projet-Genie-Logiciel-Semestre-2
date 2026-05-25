@@ -75,7 +75,7 @@ public class Road {
     }
 
     /**
-     * Helper to calculate the distance to the next car for the slowDown() method of cells
+     * Method to calculate the distance to the next car for the slowDown() method of cells
      * @param lane lane of the current car
      * @param pos position of current car
      * @return the distance to the next car, the length of the cells array if there is none
@@ -83,6 +83,21 @@ public class Road {
     private int distanceToNextCar(int lane, int pos){
         for (int i=1; i<length; i++){
             if(!cells[lane][(pos + i) % length].isEmpty()){
+                return i;
+            }
+        }
+        return length; // returns length if no other car is found
+    }
+
+    /**
+     * Method to calculate the distance to the prev car
+     * @param lane lane of the current car
+     * @param pos position of current car
+     * @return the distance to the prev car, the length of the cells array if there is none
+     */
+    private int distanceToPrevCar(int lane, int pos){
+        for (int i=1; i<length; i++){
+            if(!cells[lane][(pos - i) % length].isEmpty()){
                 return i;
             }
         }
