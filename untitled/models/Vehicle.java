@@ -216,7 +216,7 @@ public abstract class Vehicle {
         boolean isForcedButNotDeadly = spaceBehindInNewLane >= L_sd_back && spaceBehindInNewLane < L_sk_back;
 
         return isSafeAhead && isForcedButNotDeadly;
-        
+
 
     }
 
