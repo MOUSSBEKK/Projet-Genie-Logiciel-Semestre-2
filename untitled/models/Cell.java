@@ -1,81 +1,85 @@
+
+import java.util.Random;
+
 public class Cell {
+    // maxSpeed will be an attribute of the road
+    private int speed;
+    // A cell is either empty or contains one car
+    private boolean isEmpty;
+    // Corresponds to the randomization step : probability that the car speed will decrement at each update
+    private double brakeProb;
+    // for randomization, shared for mem usage
+    private static final Random random = new Random();
+
+    private Vehicle vehicle;
 
 
-    private int x;
-    private int y;
-    private boolean isRoad;
-    private Direction flowDirection;
-    private Vehicle currentVehicle;
-    private TrafficSensor sensor;
-    private VariableMessageSign vms;
+    public Cell(boolean isEmpty, int speed, double brakeProb){
+        this.isEmpty =isEmpty;
+        this.speed=speed;
+        this.brakeProb = brakeProb;
+        this.vehicle = null;
+    }
+    public Cell(double brakeProb){
+        this(true,0,brakeProb);
+    }
 
+    public boolean isEmpty(){
+        return this.isEmpty;
+    }
+    public void setEmpty(boolean empty){
+        this.isEmpty = empty;
+    }
 
+    public double getBrakeProb() {
+        return brakeProb;
+    }
 
-    public Cell(int x, int y, boolean isRoad, Direction flowDirection) {
-        this.x = x;
-        this.y = y;
-        this.isRoad = isRoad;
-        this.flowDirection = flowDirection;
-        this.currentVehicle = null;
-        this.sensor = null;
-        this.vms = null;
+    public void setBrakeProb(double brakeProb) {
+        this.brakeProb = brakeProb;
+    }
+
+    public int getSpeed(){
+        return this.speed;
+    }
+    public void setSpeed(int newSpeed){
+        this.speed = Math.max(newSpeed, 0);
+    }
+
+    public void accelerate(int maxSpeed){
+        if(this.speed+1 <= maxSpeed){
+            setSpeed(this.speed+1);
+        }
+    }
+    public void slowDown(int distance){
+        if(speed>=distance){
+            setSpeed(distance-1);
+        }
+    }
+
+    public Vehicle getVehicle(){
+        return this.vehicle;
+    }
+
+    public void setVehicle(Vehicle vehicle){
+        this.vehicle = vehicle;
     }
 
 
-    public int getX() {
-        return x;
+    public void randomize(){
+        if(!isEmpty && speed>0 && random.nextFloat()<brakeProb){
+            speed--;
+        }
     }
-
-    public int getY() {
-        return y;
-    }
-
-    public boolean isRoad() {
-        return isRoad;
-    }
-
-    public Direction getFlowDirection() {
-        return flowDirection;
-    }
-
-    public Vehicle getCurrentVehicle() {
-        return currentVehicle;
-    }
-
-    public TrafficSensor getSensor() {
-        return sensor;
-    }
-
-    public VariableMessageSign getVms() {
-        return vms;
-    }
-
-
-
-    public void setRoad(boolean road) {
-        isRoad = road;
-    }
-
-    public void setFlowDirection(Direction flowDirection) {
-        this.flowDirection = flowDirection;
-    }
-
-    public void setCurrentVehicle(Vehicle currentVehicle) {
-        this.currentVehicle = currentVehicle;
-    }
-
-    public void setSensor(TrafficSensor sensor) {
-        this.sensor = sensor;
-    }
-
-    public void setVms(VariableMessageSign vms) {
-        this.vms = vms;
-    }
-
-
 
     @Override
-    public String toString() {
-        return "Cell{" + "x=" + x + ", y=" + y + ", isRoad=" + isRoad;
+    public String toString(){
+        String state="";
+        if (this.isEmpty){
+            state = "empty";
+        }else{
+            state = "filled";
+        }
+        return speed + " ; " + state;
     }
 }

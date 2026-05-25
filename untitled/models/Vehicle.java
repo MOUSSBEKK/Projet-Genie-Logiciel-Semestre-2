@@ -217,17 +217,7 @@ public abstract class Vehicle {
 
         return isSafeAhead && isForcedButNotDeadly;
 
-
     }
-
-
-
-
-
-
-
-
-
 
 
 
