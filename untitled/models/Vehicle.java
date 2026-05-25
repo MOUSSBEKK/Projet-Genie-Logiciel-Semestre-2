@@ -100,10 +100,32 @@ public abstract class Vehicle {
     }
 
 
+
+    // RAJOUTER DES TEMPS DE REACTION ETC...
+
+    public int calculateSafeAccelerationDistance(){
+
+        return this.currentSpeed + this.acceleration +1; //  le  + 1 cest de la marge
+    }
+
+
+    public int calculateSafeKeepingDistance(){
+
+        return this.currentSpeed +1;
+    }
+
+
+    public int calculateSafeDecelerationDistance(){
+
+        return this.currentSpeed;
+    }
+
+
+
     public void calculateNextSpeed( int distanceToAhead ){
-        int L_sa = this.currentSpeed +2 ; // distance dacceleration safe
-        int L_sk = this.currentSpeed + 1 ; // distance pour garder sa vitesse
-        int L_sd = this.currentSpeed ; // distance pour commencer le freinage
+        int L_sa = calculateSafeAccelerationDistance(); // distance dacceleration safe
+        int L_sk = calculateSafeKeepingDistance() ; // distance pour garder sa vitesse
+        int L_sd = calculateSafeDecelerationDistance(); // distance pour commencer le freinage
 
         int nextSpeed = this.currentSpeed;
         boolean itbrakes = false;
@@ -158,7 +180,56 @@ public abstract class Vehicle {
     }
 
 
-    
+
+    public boolean wantsToChangeLane(int distanceToAhead){
+
+        boolean isSlowerThanMax = this.currentSpeed < this.maxSpeed;
+        int L_sa = calculateSafeAccelerationDistance() ; // distance dacceleration safe
+
+        boolean isBlockedAhead = distanceToAhead < L_sa;
+
+        return isSlowerThanMax && isBlockedAhead;
+
+    }
+
+
+    public boolean  rationalLaneChanging(int spaceAheadInNewLane , int spaceBehindInNewLane){
+
+        int L_sa_front = calculateSafeAccelerationDistance();
+        boolean isSafeAhead = spaceAheadInNewLane >= L_sa_front;
+
+        int L_sk_back = this.maxSpeed + 1;
+        boolean isSafeBehind = spaceBehindInNewLane >= L_sk_back;
+
+        return isSafeAhead && isSafeBehind;
+
+    }
+
+
+    public boolean forceLaneChanging(int spaceAheadInNewLane , int spaceBehindInNewLane){
+        int L_sa_front = calculateSafeAccelerationDistance();
+        boolean isSafeAhead = spaceAheadInNewLane >= L_sa_front;
+
+        int L_sk_back = this.maxSpeed +1;
+        int L_sd_back = this.maxSpeed;
+
+        boolean isForcedButNotDeadly = spaceBehindInNewLane >= L_sd_back && spaceBehindInNewLane < L_sk_back;
+
+        return isSafeAhead && isForcedButNotDeadly;
+        
+
+    }
+
+
+
+
+
+
+
+
+
+
+
 
     @Override
 
