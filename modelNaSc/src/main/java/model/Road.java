@@ -88,6 +88,14 @@ public class Road {
         }
         return length; // returns length if no other car is found
     }
+    private int distanceToNextCar(Cell[][] array, int lane, int pos){
+        for (int i=1; i<length; i++){
+            if(!array[lane][(pos + i) % length].isEmpty()){
+                return i;
+            }
+        }
+        return length; // returns length if no other car is found
+    }
 
     /**
      * Method to calculate the distance to the prev car
@@ -97,34 +105,77 @@ public class Road {
      */
     private int distanceToPrevCar(int lane, int pos){
         for (int i=1; i<length; i++){
-            if(!cells[lane][(pos - i) % length].isEmpty()){
+            if(!cells[lane][(pos - i + length) % length].isEmpty()){
                 return i;
             }
         }
         return length; // returns length if no other car is found
+    }
+    private int distanceToPrevCar(Cell[][] array, int lane, int pos){
+        for (int i = 1; i < length; i++){
+            if (!array[lane][(pos - i + length) % length].isEmpty()) return i;
+        }
+        return length;
     }
 
     /**
      * A complete step of the sim using the 4 rules
      */
     public void step(){
-        Cell[][] next = new Cell[laneCount][length];
+        Cell[][] afterOvertake = new Cell[laneCount][length];
+        for (int i = 0; i < laneCount; i++)
+            for (int j = 0; j < length; j++){
+                Cell c = cells[i][j];
+                afterOvertake[i][j] = new Cell(c.isEmpty(), c.getSpeed(), c.getBrakeProb());
+            }
+
+        // Overtaking phase
         for (int i = 0; i < laneCount; i++){
-            for (int j=0; j<length; j++){
-                next[i][j] = new Cell(cells[i][j].getBrakeProb());
+            for (int j = 0; j < length; j++){
+                if (!cells[i][j].isEmpty()) {
+                    int s = cells[i][j].getSpeed();
+
+                    // LEFT
+                    if (i > 0
+                            && distanceToNextCar(i, j) <= s
+                            && afterOvertake[i - 1][j].isEmpty()
+                            && distanceToNextCar(afterOvertake,i - 1, j) > s
+                            && distanceToPrevCar(afterOvertake,i - 1, j) > s) {
+                        afterOvertake[i - 1][j].setEmpty(false);
+                        afterOvertake[i - 1][j].setSpeed(s);
+                        afterOvertake[i][j].setEmpty(true);
+                        afterOvertake[i][j].setSpeed(0);
+
+                    // RIGHT
+                    } else if (i < laneCount - 1
+                            && afterOvertake[i + 1][j].isEmpty()
+                            && distanceToNextCar(afterOvertake,i + 1, j) > s
+                            && distanceToPrevCar(afterOvertake,i + 1, j) > s) {
+                        afterOvertake[i + 1][j].setEmpty(false);
+                        afterOvertake[i + 1][j].setSpeed(s);
+                        afterOvertake[i][j].setEmpty(true);
+                        afterOvertake[i][j].setSpeed(0);
+                    }
+                }
             }
         }
 
-        for (int i = 0; i < laneCount; i++){
-            for (int j=0; j<length; j++){
-                if(!cells[i][j].isEmpty()){
-                    cells[i][j].accelerate(maxSpeed);
-                    cells[i][j].slowDown(distanceToNextCar(i,j));
-                    cells[i][j].randomize();
+        // Classic NS phase
+        Cell[][] next = new Cell[laneCount][length];
+        for (int i = 0; i < laneCount; i++)
+            for (int j = 0; j < length; j++)
+                next[i][j] = new Cell(afterOvertake[i][j].getBrakeProb());
 
-                    int newPos = (j + cells[i][j].getSpeed()) % length;
+        for (int i = 0; i < laneCount; i++){
+            for (int j = 0; j < length; j++){
+                if (!afterOvertake[i][j].isEmpty()){
+                    afterOvertake[i][j].accelerate(maxSpeed);
+                    afterOvertake[i][j].slowDown(distanceToNextCar(afterOvertake, i, j));
+                    afterOvertake[i][j].randomize();
+
+                    int newPos = (j + afterOvertake[i][j].getSpeed()) % length;
                     next[i][newPos].setEmpty(false);
-                    next[i][newPos].setSpeed(cells[i][j].getSpeed());
+                    next[i][newPos].setSpeed(afterOvertake[i][j].getSpeed());
                 }
             }
         }
