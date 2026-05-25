@@ -76,18 +76,11 @@ public class Road {
 
     /**
      * Method to calculate the distance to the next car for the slowDown() method of cells
+     * @param array the array to calculate the distance on
      * @param lane lane of the current car
      * @param pos position of current car
      * @return the distance to the next car, the length of the cells array if there is none
      */
-    private int distanceToNextCar(int lane, int pos){
-        for (int i=1; i<length; i++){
-            if(!cells[lane][(pos + i) % length].isEmpty()){
-                return i;
-            }
-        }
-        return length; // returns length if no other car is found
-    }
     private int distanceToNextCar(Cell[][] array, int lane, int pos){
         for (int i=1; i<length; i++){
             if(!array[lane][(pos + i) % length].isEmpty()){
@@ -96,26 +89,25 @@ public class Road {
         }
         return length; // returns length if no other car is found
     }
+    private int distanceToNextCar(int lane, int pos){
+        return this.distanceToNextCar(cells,lane,pos);
+    }
 
     /**
      * Method to calculate the distance to the prev car
+     * @param array the array to calculate the distance on
      * @param lane lane of the current car
      * @param pos position of current car
      * @return the distance to the prev car, the length of the cells array if there is none
      */
-    private int distanceToPrevCar(int lane, int pos){
-        for (int i=1; i<length; i++){
-            if(!cells[lane][(pos - i + length) % length].isEmpty()){
-                return i;
-            }
-        }
-        return length; // returns length if no other car is found
-    }
     private int distanceToPrevCar(Cell[][] array, int lane, int pos){
         for (int i = 1; i < length; i++){
             if (!array[lane][(pos - i + length) % length].isEmpty()) return i;
         }
         return length;
+    }
+    private int distanceToPrevCar(int lane, int pos){
+        return this.distanceToPrevCar(cells,lane,pos);
     }
 
     /**
