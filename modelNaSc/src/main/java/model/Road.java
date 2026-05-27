@@ -1,6 +1,8 @@
 package model;
 
-public class Road {
+import java.io.Serializable;
+
+public class Road implements Serializable {
     private int length;
     private int laneCount;
     private int maxSpeed;
