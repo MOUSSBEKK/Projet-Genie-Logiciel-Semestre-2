@@ -6,26 +6,30 @@ public class Cell {
     // maxSpeed will be an attribute of the road
     private int speed;
     // A cell is either empty or contains one car
-    private boolean isEmpty;
+    private CellType type;
     // Corresponds to the randomization step : probability that the car speed will decrement at each update
     private double brakeProb;
     // for randomization, shared for mem usage
     private static final Random random = new Random();
 
-    public Cell(boolean isEmpty, int speed, double brakeProb){
-        this.isEmpty =isEmpty;
+    public Cell(CellType type, int speed, double brakeProb){
+        this.type = type;
         this.speed=speed;
         this.brakeProb = brakeProb;
     }
     public Cell(double brakeProb){
-        this(true,0,brakeProb);
+        this(CellType.EMPTY, 0, brakeProb);
     }
 
     public boolean isEmpty(){
-        return this.isEmpty;
+        return this.type == CellType.EMPTY;
     }
     public void setEmpty(boolean empty){
-        this.isEmpty = empty;
+        this.type = empty ? CellType.EMPTY : CellType.FILLED_WITH_CAR;
+    }
+
+    public CellType getType() {
+        return this.type;
     }
 
     public double getBrakeProb() {
@@ -55,19 +59,14 @@ public class Cell {
     }
 
     public void randomize(){
-        if(!isEmpty && speed>0 && random.nextFloat()<brakeProb){
+        if(type != CellType.EMPTY && speed>0 && random.nextFloat()<brakeProb){
             speed--;
         }
     }
 
     @Override
     public String toString(){
-        String state="";
-        if (this.isEmpty){
-            state = "empty";
-        }else{
-            state = "filled";
-        }
+        String state = type.getDescription();
         return speed + " ; " + state;
     }
 }

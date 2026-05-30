@@ -118,7 +118,7 @@ public class Road {
         for (int i = 0; i < laneCount; i++)
             for (int j = 0; j < length; j++){
                 Cell c = cells[i][j];
-                afterOvertake[i][j] = new Cell(c.isEmpty(), c.getSpeed(), c.getBrakeProb());
+                afterOvertake[i][j] = new Cell(c.getType(), c.getSpeed(), c.getBrakeProb());
             }
 
         // Overtaking phase
