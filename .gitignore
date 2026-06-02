@@ -1,2 +1,5 @@
 #Ignored target files
 target/
+
+# Ignored vscode settings
+.vscode/
