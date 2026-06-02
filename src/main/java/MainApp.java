@@ -1,10 +1,14 @@
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -20,60 +24,157 @@ import java.util.Random;
 
 public class MainApp extends Application {
 
-    // Le thème est partagé par toutes les routes
     private final SimulationTheme theme = SimulationTheme.createModernTheme();
     private final double cellSize = 16.0;
 
     @Override
     public void start(Stage primaryStage) {
-        primaryStage.setTitle("Centre de Contrôle du Trafic Routier");
+        primaryStage.setTitle("Traffic Control Center");
 
-        // --- ROUTE 1 : L'Autoroute Fluide (3 voies) ---
-        Grid gridAutoroute = new Grid(90, 3);
-        populateRandomTraffic(gridAutoroute, 0.15, 5); // 15% de densité, vitesse max 5
-        TrafficCanvasView viewAutoroute = new TrafficCanvasView(90, 3, cellSize, theme);
-        TrafficSimulationController ctrlAutoroute = new TrafficSimulationController(new Simulation(), gridAutoroute, viewAutoroute);
+        Simulation simHighway = new Simulation();
+        Simulation simRingRoad = new Simulation();
+        Simulation simLocalRoad = new Simulation();
 
-        // --- ROUTE 2 : Le Périphérique Bouchonné (4 voies) ---
-        Grid gridPeriph = new Grid(90, 4);
-        populateRandomTraffic(gridPeriph, 0.60, 2); // 60% de densité (bouchon !), vitesse max 2
-        TrafficCanvasView viewPeriph = new TrafficCanvasView(90, 4, cellSize, theme);
-        TrafficSimulationController ctrlPeriph = new TrafficSimulationController(new Simulation(), gridPeriph, viewPeriph);
+        // --- ROAD 1: Highway (Light Traffic) ---
+        Grid gridHighway = new Grid(90, 3);
+        populateRandomTraffic(gridHighway, 0.08, 5);
+        // ⚠️ AJOUT DE cellSize DANS LE CONSTRUCTEUR
+        TrafficCanvasView viewHighway = new TrafficCanvasView(90, 3, cellSize, theme);
+        TrafficSimulationController ctrlHighway = new TrafficSimulationController(simHighway, gridHighway, viewHighway, cellSize);
 
-        // --- ROUTE 3 : La Route Départementale (1 voie) ---
-        Grid gridCampagne = new Grid(90, 1);
-        populateRandomTraffic(gridCampagne, 0.05, 4); // 5% de densité, vitesse max 4
-        TrafficCanvasView viewCampagne = new TrafficCanvasView(90, 1, cellSize, theme);
-        TrafficSimulationController ctrlCampagne = new TrafficSimulationController(new Simulation(), gridCampagne, viewCampagne);
+        // --- ROAD 2: Ring Road (Heavy Traffic) ---
+        Grid gridRingRoad = new Grid(90, 4);
+        populateRandomTraffic(gridRingRoad, 0.18, 5);
+        // ⚠️ AJOUT DE cellSize DANS LE CONSTRUCTEUR
+        TrafficCanvasView viewRingRoad = new TrafficCanvasView(90, 4, cellSize, theme);
+        TrafficSimulationController ctrlRingRoad = new TrafficSimulationController(simRingRoad, gridRingRoad, viewRingRoad, cellSize);
 
-        // --- CONSTRUCTION DE L'INTERFACE (VBox empile les éléments verticalement) ---
-        VBox root = new VBox(20); // 20 pixels d'espace entre chaque élément
+        // --- ROAD 3: Local Road (Single Lane) ---
+        Grid gridLocalRoad = new Grid(90, 1);
+        populateRandomTraffic(gridLocalRoad, 0.05, 4);
+        // ⚠️ AJOUT DE cellSize DANS LE CONSTRUCTEUR
+        TrafficCanvasView viewLocalRoad = new TrafficCanvasView(90, 1, cellSize, theme);
+        TrafficSimulationController ctrlLocalRoad = new TrafficSimulationController(simLocalRoad, gridLocalRoad, viewLocalRoad, cellSize);
+
+        // --- MAIN LAYOUT ---
+        VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(30));
+        root.setPadding(new Insets(30, 30, 10, 30));
         root.setBackground(new Background(new BackgroundFill(Color.web("#1A252F"), null, null)));
 
-        // Ajout des titres et des Canvas dans la vue principale
         root.getChildren().addAll(
-                createTitle("Autoroute A15 (Fluide)"), viewAutoroute,
-                createTitle("Périphérique (Fort Trafic)"), viewPeriph,
-                createTitle("Route Départementale"), viewCampagne
+                createTitle("Highway A15 (Free Flow)"), viewHighway,
+                createTitle("Ring Road (Heavy Traffic)"), viewRingRoad,
+                createTitle("Country Road"), viewLocalRoad
         );
 
-        // Lancement de tous les contrôleurs d'animation en parallèle !
-        ctrlAutoroute.start();
-        ctrlPeriph.start();
-        ctrlCampagne.start();
+        // --- DASHBOARD: CONTROLS ---
+        HBox dashboard = new HBox(15);
+        dashboard.setAlignment(Pos.CENTER);
+        dashboard.setPadding(new Insets(20));
+        dashboard.setStyle("-fx-background-color: #2C3E50; -fx-border-color: #34495E; -fx-border-width: 2 0 0 0;");
 
-        // Affichage de la fenêtre
-        Scene scene = new Scene(root, (90 * cellSize) + 100, 550);
+        // Play/Pause Button
+        Button btnPlayPause = new Button("⏸ Pause");
+        btnPlayPause.setCursor(Cursor.HAND);
+        btnPlayPause.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
+
+        // Step Button
+        Button btnStep = new Button("⏭ Step by step");
+        btnStep.setCursor(Cursor.HAND);
+        btnStep.setDisable(true);
+        btnStep.setStyle("-fx-background-color: #95A5A6; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
+
+        // --- NEW SANDBOX TOOLS ---
+        Button btnToolCar = new Button("🚗 Place Car");
+        btnToolCar.setCursor(Cursor.HAND);
+        // Style par défaut : Bleu actif (car c'est l'outil par défaut du contrôleur)
+        btnToolCar.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
+
+        Button btnToolEraser = new Button("🧹 Eraser");
+        btnToolEraser.setCursor(Cursor.HAND);
+        btnToolEraser.setStyle("-fx-background-color: #7F8C8D; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5;");
+
+        // Tool Logic
+        btnToolCar.setOnAction(e -> {
+            ctrlHighway.setCurrentTool("CAR");
+            ctrlRingRoad.setCurrentTool("CAR");
+            ctrlLocalRoad.setCurrentTool("CAR");
+
+            btnToolCar.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
+            btnToolEraser.setStyle("-fx-background-color: #7F8C8D; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-width: 0;");
+        });
+
+        btnToolEraser.setOnAction(e -> {
+            ctrlHighway.setCurrentTool("ERASE");
+            ctrlRingRoad.setCurrentTool("ERASE");
+            ctrlLocalRoad.setCurrentTool("ERASE");
+
+            btnToolEraser.setStyle("-fx-background-color: #2C3E50; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
+            btnToolCar.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-width: 0;");
+        });
+
+
+        // Play/Pause Logic
+        btnPlayPause.setOnAction(e -> {
+            boolean newState = !ctrlHighway.isPaused();
+
+            ctrlHighway.setPaused(newState);
+            ctrlRingRoad.setPaused(newState);
+            ctrlLocalRoad.setPaused(newState);
+
+            if (newState) {
+                btnPlayPause.setText("▶ Resume");
+                btnPlayPause.setStyle("-fx-background-color: #2ECC71; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
+                btnStep.setDisable(false);
+                btnStep.setStyle("-fx-background-color: #F39C12; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
+            } else {
+                btnPlayPause.setText("⏸ Pause");
+                btnPlayPause.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
+                btnStep.setDisable(true);
+                btnStep.setStyle("-fx-background-color: #95A5A6; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
+            }
+        });
+
+        // Step Button Logic
+        btnStep.setOnAction(e -> {
+            ctrlHighway.step();
+            ctrlRingRoad.step();
+            ctrlLocalRoad.step();
+        });
+
+        Label sliderLabel = new Label("  |  Unexpected braking probability:");
+        sliderLabel.setTextFill(Color.WHITE);
+        sliderLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
+
+        Slider probaSlider = new Slider(0.0, 0.8, 0.2);
+        probaSlider.setShowTickLabels(true);
+        probaSlider.setShowTickMarks(true);
+        probaSlider.setMajorTickUnit(0.2);
+        probaSlider.setPrefWidth(250);
+
+        probaSlider.valueProperty().addListener((observable, oldValue, newValue) -> {
+            double newProba = newValue.doubleValue();
+            simHighway.setProbabiliteFreinage(newProba);
+            simRingRoad.setProbabiliteFreinage(newProba);
+            simLocalRoad.setProbabiliteFreinage(newProba);
+        });
+
+        // Ajout de tous les boutons au dashboard
+        dashboard.getChildren().addAll(btnPlayPause, btnStep, btnToolCar, btnToolEraser, sliderLabel, probaSlider);
+        root.getChildren().add(dashboard);
+
+        // Start simulations
+        ctrlHighway.start();
+        ctrlRingRoad.start();
+        ctrlLocalRoad.start();
+
+        Scene scene = new Scene(root, (90 * cellSize) + 100, 650);
         primaryStage.setScene(scene);
         primaryStage.setResizable(false);
         primaryStage.show();
     }
 
-    /**
-     * Méthode utilitaire pour générer des étiquettes (titres) modernes.
-     */
     private Label createTitle(String text) {
         Label label = new Label(text);
         label.setTextFill(Color.web("#ECF0F1"));
@@ -81,17 +182,11 @@ public class MainApp extends Application {
         return label;
     }
 
-    /**
-     * Méthode magique pour remplir une route aléatoirement.
-     * @param density Probabilité d'apparition d'une voiture sur une case (ex: 0.2 = 20%)
-     * @param maxSpeed Vitesse initiale attribuée aux voitures
-     */
     private void populateRandomTraffic(Grid grid, double density, int maxSpeed) {
         Random rand = new Random();
         for (int lane = 0; lane < grid.getCells().length; lane++) {
             for (int pos = 0; pos < grid.getLength(); pos++) {
                 if (rand.nextDouble() < density) {
-                    // On attribue une vitesse aléatoire entre 0 et la vitesse max souhaitée
                     grid.placeCar(lane, pos, rand.nextInt(maxSpeed + 1));
                 }
             }

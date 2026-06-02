@@ -43,6 +43,13 @@ public class Grid {
         }
     }
 
+    public void removeCar(int lane, int pos) {
+        if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
+            this.cells[lane][pos].setVehicule(null);
+        }
+    }
+
+
     public void reset() {
         for (int lane = 0; lane < laneCount; lane++) {
             for (int pos = 0; pos < length; pos++) {

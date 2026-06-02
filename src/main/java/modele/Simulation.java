@@ -3,6 +3,13 @@ package modele;
 public class Simulation {
     private final FirstRules speedRule = new FirstRules();
 
+
+    // set la proba de freinage sur fx
+
+    public void setProbabiliteFreinage(double proba) {
+        this.speedRule.setProbaFreinage(proba);
+    }
+
     public void update(Grid grid) {
         int length = grid.getLength();
         int lanes = grid.getCells().length;

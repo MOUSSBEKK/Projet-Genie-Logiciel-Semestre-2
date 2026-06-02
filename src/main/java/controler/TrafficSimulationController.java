@@ -12,28 +12,74 @@ public class TrafficSimulationController {
     private AnimationTimer gameLoop;
     private long lastUpdate = 0;
 
-    // Intervalle entre chaque "tick" de l'automate (ici 200 ms = 5 FPS)
+    private boolean isPaused = false;
+
+    // --- NEW ATTRIBUTES FOR THE EDITOR ---
+    private final double cellSize;
+    private String currentTool = "CAR"; // Default tool
+
+    // Logical interval: 200 ms
     private final double updateIntervalNanos = 200_000_000;
 
-    public TrafficSimulationController(Simulation simulation, Grid grid, TrafficCanvasView view) {
+    // --- CONSTRUCTOR ---
+    public TrafficSimulationController(Simulation simulation, Grid grid, TrafficCanvasView view, double cellSize) {
         this.simulation = simulation;
         this.grid = grid;
         this.view = view;
+        this.cellSize = cellSize;
+
         initLoop();
+        initMouseInteraction(); // 1. We call the custom method here
     }
 
+    // --- THE CUSTOM METHOD WE CREATED FOR MOUSE CLICKS ---
+    private void initMouseInteraction() {
+        this.view.setOnMouseClicked(event -> {
+            // Convert pixels to grid coordinates
+            int pos = (int) (event.getX() / cellSize);
+            int lane = (int) (event.getY() / cellSize);
+
+            // Check if the click is within the grid boundaries
+            if (lane >= 0 && lane < grid.getCells().length && pos >= 0 && pos < grid.getLength()) {
+
+                // Apply the selected tool
+                if ("CAR".equals(currentTool)) {
+                    grid.placeCar(lane, pos, 0); // Place a stopped car
+                } else if ("ERASE".equals(currentTool)) {
+                    grid.removeCar(lane, pos); // Erase the car
+                }
+
+                // Redraw immediately if the game is paused so we can see our clicks
+                if (isPaused) {
+                    view.render(grid, 1.0);
+                }
+            }
+        });
+    }
+
+    public void setCurrentTool(String tool) {
+        this.currentTool = tool;
+    }
+
+    // --- PREVIOUS METHODS (Unchanged) ---
     private void initLoop() {
         this.gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                if (now - lastUpdate >= updateIntervalNanos) {
-                    // 1. Calculer le nouvel état de la grille métier
-                    simulation.update(grid);
-
-                    // 2. Ordonner à la vue de se redessiner
-                    view.render(grid);
-
+                if (lastUpdate == 0) {
                     lastUpdate = now;
+                    return;
+                }
+
+                if (!isPaused) {
+                    if (now - lastUpdate >= updateIntervalNanos) {
+                        simulation.update(grid);
+                        lastUpdate = now;
+                    }
+
+                    double progress = (now - lastUpdate) / updateIntervalNanos;
+                    if (progress > 1.0) progress = 1.0;
+                    view.render(grid, progress);
                 }
             }
         };
@@ -41,4 +87,24 @@ public class TrafficSimulationController {
 
     public void start() { gameLoop.start(); }
     public void stop() { gameLoop.stop(); }
+
+    public boolean isPaused() {
+        return isPaused;
+    }
+
+    public void setPaused(boolean paused) {
+        this.isPaused = paused;
+        if (paused) {
+            view.render(grid, 1.0);
+        } else {
+            lastUpdate = 0;
+        }
+    }
+
+    public void step() {
+        if (isPaused) {
+            simulation.update(grid);
+            view.render(grid, 1.0);
+        }
+    }
 }
