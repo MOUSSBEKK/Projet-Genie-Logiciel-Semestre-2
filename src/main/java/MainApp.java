@@ -38,22 +38,22 @@ public class MainApp extends Application {
         // --- ROAD 1: Highway (Light Traffic) ---
         Grid gridHighway = new Grid(90, 3);
         populateRandomTraffic(gridHighway, 0.08, 5);
-        // ⚠️ AJOUT DE cellSize DANS LE CONSTRUCTEUR
         TrafficCanvasView viewHighway = new TrafficCanvasView(90, 3, cellSize, theme);
+        viewHighway.setCursor(Cursor.CROSSHAIR); // Curseur cible par défaut
         TrafficSimulationController ctrlHighway = new TrafficSimulationController(simHighway, gridHighway, viewHighway, cellSize);
 
         // --- ROAD 2: Ring Road (Heavy Traffic) ---
         Grid gridRingRoad = new Grid(90, 4);
         populateRandomTraffic(gridRingRoad, 0.18, 5);
-        // ⚠️ AJOUT DE cellSize DANS LE CONSTRUCTEUR
         TrafficCanvasView viewRingRoad = new TrafficCanvasView(90, 4, cellSize, theme);
+        viewRingRoad.setCursor(Cursor.CROSSHAIR); // Curseur cible par défaut
         TrafficSimulationController ctrlRingRoad = new TrafficSimulationController(simRingRoad, gridRingRoad, viewRingRoad, cellSize);
 
         // --- ROAD 3: Local Road (Single Lane) ---
         Grid gridLocalRoad = new Grid(90, 1);
         populateRandomTraffic(gridLocalRoad, 0.05, 4);
-        // ⚠️ AJOUT DE cellSize DANS LE CONSTRUCTEUR
         TrafficCanvasView viewLocalRoad = new TrafficCanvasView(90, 1, cellSize, theme);
+        viewLocalRoad.setCursor(Cursor.CROSSHAIR); // Curseur cible par défaut
         TrafficSimulationController ctrlLocalRoad = new TrafficSimulationController(simLocalRoad, gridLocalRoad, viewLocalRoad, cellSize);
 
         // --- MAIN LAYOUT ---
@@ -86,34 +86,43 @@ public class MainApp extends Application {
         btnStep.setStyle("-fx-background-color: #95A5A6; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
 
         // --- NEW SANDBOX TOOLS ---
-        Button btnToolCar = new Button("🚗 Place Car");
+        Button btnToolCar = new Button("Place Car");
         btnToolCar.setCursor(Cursor.HAND);
-        // Style par défaut : Bleu actif (car c'est l'outil par défaut du contrôleur)
         btnToolCar.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
 
-        Button btnToolEraser = new Button("🧹 Eraser");
+        Button btnToolEraser = new Button("Eraser");
         btnToolEraser.setCursor(Cursor.HAND);
         btnToolEraser.setStyle("-fx-background-color: #7F8C8D; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5;");
 
-        // Tool Logic
+        // Tool Logic - Voiture
         btnToolCar.setOnAction(e -> {
             ctrlHighway.setCurrentTool("CAR");
             ctrlRingRoad.setCurrentTool("CAR");
             ctrlLocalRoad.setCurrentTool("CAR");
 
+            // Changement des curseurs pour le placement
+            viewHighway.setCursor(Cursor.CROSSHAIR);
+            viewRingRoad.setCursor(Cursor.CROSSHAIR);
+            viewLocalRoad.setCursor(Cursor.CROSSHAIR);
+
             btnToolCar.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
             btnToolEraser.setStyle("-fx-background-color: #7F8C8D; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-width: 0;");
         });
 
+        // Tool Logic - Gomme
         btnToolEraser.setOnAction(e -> {
             ctrlHighway.setCurrentTool("ERASE");
             ctrlRingRoad.setCurrentTool("ERASE");
             ctrlLocalRoad.setCurrentTool("ERASE");
 
+            // Changement des curseurs pour la gomme
+            viewHighway.setCursor(Cursor.OPEN_HAND);
+            viewRingRoad.setCursor(Cursor.OPEN_HAND);
+            viewLocalRoad.setCursor(Cursor.OPEN_HAND);
+
             btnToolEraser.setStyle("-fx-background-color: #2C3E50; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
             btnToolCar.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-width: 0;");
         });
-
 
         // Play/Pause Logic
         btnPlayPause.setOnAction(e -> {
