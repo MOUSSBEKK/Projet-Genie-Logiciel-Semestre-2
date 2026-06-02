@@ -1,50 +1,51 @@
 package modele;
 
 public class Simulation {
-    private Rules rule; // La règle actuelle appliquée au trafic [cite: 9]
+    private final FirstRules speedRule = new FirstRules();
 
-    // Constructeur par défaut
-    public Simulation() {
-        // Par défaut, on crée une règle basique (anonyme) pour éviter les erreurs de compilation
-        // Plus tard, tu remplaceras ça par new FirstRules() etc.
-        this.rule = new Rules() {
-            @Override
-            public void apply(Cell caseCell) {
-                // Logique temporaire : si une voiture roule, elle accélère doucement (max 5)
-                if (caseCell.isVehicule() && caseCell.getMaxSpeed() < 5) {
-                    caseCell.setMaxSpeed(caseCell.getMaxSpeed() + 1);
-                }
-            }
-        };
-    }
+    public void update(Grid grid) {
+        int length = grid.getLength();
+        int lanes = grid.getCells().length;
+        Cell[][] oldCells = grid.getCells();
 
-    // Constructeur avec injection de règle
-    public Simulation(Rules rule) {
-        this.rule = rule;
-    }
-
-    public void setRule(Rules rule) {
-        this.rule = rule;
-    }
-
-    // --- Méthode du diagramme ---
-
-    public void update(Grid last) {
-        if (this.rule == null) return;
-
-        Cell[][] cells = last.getCells();
-
-        // On parcourt chaque voie et chaque position
-        for (int lane = 0; lane < cells.length; lane++) {
-            for (int pos = 0; pos < cells[lane].length; pos++) {
-                // On applique la règle à la cellule
-                rule.apply(cells[lane][pos]);
+        // ÉTAPE 1 : Calculer les nouvelles vitesses de toutes les voitures
+        for (int l = 0; l < lanes; l++) {
+            for (int p = 0; p < length; p++) {
+                speedRule.apply(l, p, grid);
             }
         }
 
-        // Note pour plus tard (Nagel-Schreckenberg) :
-        // L'idéal sera d'appliquer les règles sur une copie de la grille (buffer)
-        // puis de remplacer l'ancienne, pour éviter que les voitures n'avancent
-        // toutes en même temps dans la même boucle !
+        // ÉTAPE 2 : Préparer une nouvelle route vide (Le Buffer)
+        Cell[][] newCells = new Cell[lanes][length];
+        for (int l = 0; l < lanes; l++) {
+            for (int p = 0; p < length; p++) {
+                newCells[l][p] = new Cell(p, l);
+            }
+        }
+
+        // ÉTAPE 3 : Déplacer physiquement les voitures sur la nouvelle route
+        for (int l = 0; l < lanes; l++) {
+            for (int p = 0; p < length; p++) {
+                Cell currentCell = oldCells[l][p];
+
+                if (currentCell.isVehicule()) {
+                    Vehicle v = currentCell.getVehicule();
+                    int currentSpeed = v.getSpeed();
+
+                    // Calcul de la nouvelle position (le modulo boucle la route à l'infini)
+                    int newPos = (p + currentSpeed) % length;
+
+                    // Mise à jour des coordonnées à l'intérieur du véhicule
+                    v.setX(newPos);
+                    v.setY(l);
+
+                    // On pose le véhicule sur la nouvelle grille
+                    newCells[l][newPos].setVehicule(v);
+                }
+            }
+        }
+
+        // ÉTAPE 4 : Remplacer l'ancienne route par la nouvelle
+        grid.setCells(newCells);
     }
 }
