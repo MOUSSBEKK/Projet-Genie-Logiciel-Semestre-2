@@ -1,8 +1,9 @@
 package model;
 
+import java.io.Serializable;
 import java.util.Random;
 
-public class Cell {
+public class Cell implements Serializable {
     // maxSpeed will be an attribute of the road
     private int speed;
     // A cell is either empty or contains one car
