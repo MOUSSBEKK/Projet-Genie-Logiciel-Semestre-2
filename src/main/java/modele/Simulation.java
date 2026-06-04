@@ -2,6 +2,8 @@ package modele;
 
 public class Simulation {
     private final FirstRules speedRule = new FirstRules();
+    private final RabattementRule rabattementRule = new RabattementRule();
+    private final ChangingLaneRule changingLaneRule = new ChangingLaneRule();
 
 
     // set la proba de freinage sur fx
@@ -19,6 +21,9 @@ public class Simulation {
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
                 speedRule.apply(l, p, grid);
+                rabattementRule.apply(l,p,grid);
+                changingLaneRule.apply(l,p,grid);
+
             }
         }
 
