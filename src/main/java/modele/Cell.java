@@ -1,6 +1,10 @@
 package modele;
 
-public class Cell {
+import java.io.Serializable;
+
+public class Cell implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private int x;
     private int y;
     // On remplace le booléen par l'objet Vehicule lui-même
