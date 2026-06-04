@@ -2,7 +2,7 @@ package modele;
 
 public class FirstRules implements Rules {
 
-    private double probaFreinage = 0.2; // Correspond au 'R' dans tes formules
+    private double probaFreinage = 0.2;
 
     public void setProbaFreinage(double proba) {
         this.probaFreinage = proba;
@@ -19,22 +19,15 @@ public class FirstRules implements Rules {
         int acceleration = v.getAcceleration();
         int maxSpeed = v.getMaxSpeed();
 
-        // --- CALCUL DES DISTANCES DE SÉCURITÉ ---
-        // Lsa: Critical safe distance for acceleration
         int L_sa = currentSpeed + acceleration + 1;
-        // Lsk: Critical safe distance for maintaining speed
         int L_sk = currentSpeed + 1;
-        // Lsd: Critical safe distance for decelerating
         int L_sd = currentSpeed;
 
-        // --- RADAR (Calcul de Ln) ---
-        // On regarde devant jusqu'à la distance maximale dont on a besoin (L_sa)
         int length = grid.getLength();
         int distanceToAhead = 1;
         while (distanceToAhead <= L_sa && !grid.getCells()[lane][(pos + distanceToAhead) % length].isVehicule()) {
             distanceToAhead++;
         }
-        // Si la voie est complètement libre au-delà de L_sa, on cap la distance pour simplifier
         if (distanceToAhead > L_sa) {
             distanceToAhead = L_sa;
         }
@@ -42,33 +35,41 @@ public class FirstRules implements Rules {
         int nextSpeed = currentSpeed;
         boolean itBrakes = false;
 
-        // --- 1. ACCÉLÉRATION & 2. DÉCÉLÉRATION (Règles combinées selon la distance) ---
+        // --- 1. ACCÉLÉRATION & 2. DÉCÉLÉRATION ---
         if (distanceToAhead >= L_sa) {
-            // Accélération (Distance >= Lsa)
+            // Voie libre : on accélère
             nextSpeed = Math.min(currentSpeed + acceleration, maxSpeed);
         }
         else if (distanceToAhead >= L_sk && distanceToAhead < L_sa) {
-            // Maintien de la vitesse (Lsk <= distance < Lsa)
+            // Vitesse de croisière maintenue
             nextSpeed = currentSpeed;
         }
         else if (distanceToAhead >= L_sd && distanceToAhead < L_sk) {
-            // Décélération standard (Lsd <= distance < Lsk)
+            // Décélération standard (on lâche l'accélérateur / freinage doux)
             nextSpeed = Math.max(currentSpeed - acceleration, 0);
             itBrakes = true;
         }
         else if (distanceToAhead < L_sd) {
-            // Freinage d'urgence (distance < Lsd)
-            // L'équation demande max(vn - anm, 0) avec anm = décélération max.
-            // Pour l'urgence, on force l'arrêt ou une chute drastique.
-            nextSpeed = 0;
+            // Au lieu de tomber à 0, on adapte la vitesse à la distance disponible.
+            // Si la distance est de 3, on roule à 2. Si elle est de 1 (pare-chocs contre pare-chocs), on tombe à 0.
+            nextSpeed = Math.max(distanceToAhead - 1, 0);
             itBrakes = true;
         }
 
-        // --- 3. RALENTISSEMENT ALÉATOIRE (Random Slowdown) ---
-        // S'applique UNIQUEMENT si le véhicule n'a pas freiné à l'étape précédente (!itBrakes)
-        // Et selon ta formule, uniquement si Ln(t) >= Lsa(t)
+        // TESSTSTSTSTSTSTSTT
+        
+        // --- 3. RALENTISSEMENT ALÉATOIRE (C'est ici qu'on gère les fous) ---
+        double probaActuelle = probaFreinage;
+
+        // Si le conducteur a le comportement CRAZY, il a un taux de freinage énorme
+        // (ex: 50%) qui remplace le taux global, même si ce dernier est à 0.
+        if (v.getBehavior() == Vehicle.Behavior.CRAZY) {
+            probaActuelle = 0.50;
+        }
+
         if (!itBrakes && distanceToAhead >= L_sa) {
-            if (Math.random() < probaFreinage) {
+            if (Math.random() < probaActuelle) {
+                // Le fou freine parfois beaucoup plus fort qu'une simple décélération !
                 nextSpeed = Math.max(nextSpeed - acceleration, 0);
             }
         }
