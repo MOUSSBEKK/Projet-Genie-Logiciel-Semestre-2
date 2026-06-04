@@ -1,10 +1,6 @@
 package modele;
 
-import java.io.Serializable;
-
-public class Grid implements Serializable {
-    private static final long serialVersionUID = 1L;
-
+public class Grid {
     private int length;       // Longueur de la route
     private int laneCount;    // Nombre de voies
     private Cell[][] cells;   // La matrice (Automate cellulaire)
@@ -61,5 +57,24 @@ public class Grid implements Serializable {
                 this.cells[lane][pos] = new Cell(pos, lane);
             }
         }
+    }
+
+    // Indique la distance avec le prochain vehicule
+    public int distanceNextCar(Cell car){
+        int a = (car.getX()+1) %this.length;
+        int distance = 0;
+        while(this.cells[car.getY()][a].getVehicule() == null && a != car.getX()){
+            a++;
+            if(a>=this.length){
+                a = 0;
+            }
+        }
+        if(a < car.getX()){
+            distance = this.length - car.getX() + a - 1;
+        }
+        else{
+            distance = a - car.getX() - 1;
+        }
+        return distance;
     }
 }

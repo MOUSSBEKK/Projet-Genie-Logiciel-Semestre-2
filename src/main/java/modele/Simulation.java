@@ -1,63 +1,54 @@
 package modele;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Simulation {
-    private final FirstRules speedRule = new FirstRules();
-    private final RabattementRule rabattementRule = new RabattementRule();
-    private final ChangingLaneRule changingLaneRule = new ChangingLaneRule();
 
+    private final List<Rule> allRule = new ArrayList<>();
+    private Randomisation probaRandomisation = new Randomisation();
 
-    // set la proba de freinage sur fx
+    public Simulation(){
+        allRule.add(new Acceleration());
+        allRule.add(new Deceleration());
+        allRule.add(probaRandomisation);
+        allRule.add(new Movement());
+    }
 
     public void setProbabiliteFreinage(double proba) {
-        this.speedRule.setProbaFreinage(proba);
+        this.probaRandomisation.setProbaFreinage(proba);
     }
 
     public void update(Grid grid) {
         int length = grid.getLength();
         int lanes = grid.getCells().length;
-        Cell[][] oldCells = grid.getCells();
-
-        // ÉTAPE 1 : Calculer les nouvelles vitesses de toutes les voitures
+        
+        Grid newGrid = new Grid(length,lanes);
+        
+        // ÉTAPE 1 : appliquer sur chaque cell les 4 régles.
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
-                speedRule.apply(l, p, grid);
-                rabattementRule.apply(l,p,grid);
-                changingLaneRule.apply(l,p,grid);
-
-            }
-        }
-
-        // ÉTAPE 2 : Préparer une nouvelle route vide (Le Buffer)
-        Cell[][] newCells = new Cell[lanes][length];
-        for (int l = 0; l < lanes; l++) {
-            for (int p = 0; p < length; p++) {
-                newCells[l][p] = new Cell(p, l);
-            }
-        }
-
-        // ÉTAPE 3 : Déplacer physiquement les voitures sur la nouvelle route
-        for (int l = 0; l < lanes; l++) {
-            for (int p = 0; p < length; p++) {
-                Cell currentCell = oldCells[l][p];
-
-                if (currentCell.isVehicule()) {
-                    Vehicle v = currentCell.getVehicule();
-                    int currentSpeed = v.getSpeed();
-
-                    // Calcul de la nouvelle position (le modulo boucle la route à l'infini)
-                    int newPos = (p + currentSpeed) % length;
-
-                    // Mise à jour des coordonnées à l'intérieur du véhicule
-                    v.setX(newPos);
-                    v.setY(l);
-
-                    // On pose le véhicule sur la nouvelle grille
-                    newCells[l][newPos].setVehicule(v);
+                for (int i = 0 ; i < allRule.size() ; i++ ){
+                    allRule.get(i).apply(grid, l, p);
                 }
             }
         }
 
-        // ÉTAPE 4 : Remplacer l'ancienne route par la nouvelle
-        grid.setCells(newCells);
+        // ÉTAPE 2 : déplacer les véhicules.
+        Cell[][] cells = grid.getCells();
+        for (int l = 0; l < lanes; l++) {
+            for (int p = 0; p < length; p++) {
+
+                Vehicle v = cells[l][p].getVehicule();
+
+                if(v!=null){
+                    newGrid.placeCar(v.getY(),v.getX(),v.getSpeed());
+                }
+            }
+        }
+
+        // ÉTAPE 3 : remplacer la grille.
+        grid.setCells(newGrid.getCells());
+
     }
 }
