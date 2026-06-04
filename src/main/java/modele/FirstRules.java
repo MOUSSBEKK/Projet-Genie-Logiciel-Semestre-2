@@ -57,7 +57,7 @@ public class FirstRules implements Rules {
         }
 
         // TESSTSTSTSTSTSTSTT
-        
+
         // --- 3. RALENTISSEMENT ALÉATOIRE (C'est ici qu'on gère les fous) ---
         double probaActuelle = probaFreinage;
 
