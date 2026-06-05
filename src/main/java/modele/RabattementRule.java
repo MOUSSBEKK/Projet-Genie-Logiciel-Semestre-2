@@ -13,8 +13,8 @@ public class RabattementRule implements Rules {
         // 1. Vérification des bordures (est-on déjà sur la voie tout à droite ?)
         if (rightLane < 0) return;
 
-        // 2. VÉRIFICATION CRUCIALE : La case juste à droite est-elle occupée ?
-        if (grid.getCells()[rightLane][pos].isVehicule()) return;
+        // 2. VÉRIFICATION CRUCIALE : La case juste à droite est-elle occupée par une voiture ou un mur ?
+        if (grid.getCells()[rightLane][pos].isObstacle()) return;
 
         int spaceAheadRight = getSpaceAhead(grid, rightLane, pos);
         int spaceBehindRight = getSpaceBehind(grid, rightLane, pos);
@@ -45,7 +45,7 @@ public class RabattementRule implements Rules {
     private int getSpaceAhead(Grid grid, int lane, int pos) {
         int length = grid.getLength();
         int distance = 1;
-        while (distance <= length && !grid.getCells()[lane][(pos + distance) % length].isVehicule()) {
+        while (distance <= length && !grid.getCells()[lane][(pos + distance) % length].isObstacle()) {
             distance++;
         }
         return distance;
@@ -54,7 +54,7 @@ public class RabattementRule implements Rules {
     private int getSpaceBehind(Grid grid, int lane, int pos) {
         int length = grid.getLength();
         int distance = 1;
-        while (distance <= length && !grid.getCells()[lane][(pos - distance + length) % length].isVehicule()) {
+        while (distance <= length && !grid.getCells()[lane][(pos - distance + length) % length].isObstacle()) {
             distance++;
         }
         return distance;

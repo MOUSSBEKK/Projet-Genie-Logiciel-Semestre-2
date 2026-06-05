@@ -1,205 +1,156 @@
+package vue;
+
 import javafx.application.Application;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.Slider;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundFill;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import modele.Grid;
 import modele.Simulation;
-import vue.SimulationTheme;
-import vue.TrafficCanvasView;
 import controler.TrafficSimulationController;
-
-import java.util.Random;
+import modele.CellType;
 
 public class MainApp extends Application {
 
-    private final SimulationTheme theme = SimulationTheme.createModernTheme();
-    private final double cellSize = 16.0;
+    private Stage primaryStage;
 
     @Override
     public void start(Stage primaryStage) {
-        primaryStage.setTitle("Traffic Control Center");
+        this.primaryStage = primaryStage;
+        showMainMenu();
+    }
 
-        Simulation simHighway = new Simulation();
-        Simulation simRingRoad = new Simulation();
-        Simulation simLocalRoad = new Simulation();
+    // Affiche le menu d'accueil plein écran
+    private void showMainMenu() {
+        VBox menuRoot = new VBox(25);
+        menuRoot.setAlignment(Pos.CENTER);
+        menuRoot.setStyle("-fx-background-color: #2C3E50;");
 
-        // --- ROAD 1: Highway (Light Traffic) ---
-        Grid gridHighway = new Grid(90, 3);
-        populateRandomTraffic(gridHighway, 0.08, 5);
-        TrafficCanvasView viewHighway = new TrafficCanvasView(90, 3, cellSize, theme);
-        viewHighway.setCursor(Cursor.CROSSHAIR); // Curseur cible par défaut
-        TrafficSimulationController ctrlHighway = new TrafficSimulationController(simHighway, gridHighway, viewHighway, cellSize);
+        Button btnHighway = new Button("Exemple Autoroute");
+        btnHighway.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 300px; -fx-base: #34495E; -fx-text-fill: white;");
+        btnHighway.setOnAction(e -> launchSimulation(false));
 
-        // --- ROAD 2: Ring Road (Heavy Traffic) ---
-        Grid gridRingRoad = new Grid(90, 4);
-        populateRandomTraffic(gridRingRoad, 0.18, 5);
-        TrafficCanvasView viewRingRoad = new TrafficCanvasView(90, 4, cellSize, theme);
-        viewRingRoad.setCursor(Cursor.CROSSHAIR); // Curseur cible par défaut
-        TrafficSimulationController ctrlRingRoad = new TrafficSimulationController(simRingRoad, gridRingRoad, viewRingRoad, cellSize);
+        Button btnSandbox = new Button("Bac à Sable (Vide)");
+        btnSandbox.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 300px; -fx-base: #16A085; -fx-text-fill: white;");
+        btnSandbox.setOnAction(e -> launchSimulation(true));
 
-        // --- ROAD 3: Local Road (Single Lane) ---
-        Grid gridLocalRoad = new Grid(90, 1);
-        populateRandomTraffic(gridLocalRoad, 0.05, 4);
-        TrafficCanvasView viewLocalRoad = new TrafficCanvasView(90, 1, cellSize, theme);
-        viewLocalRoad.setCursor(Cursor.CROSSHAIR); // Curseur cible par défaut
-        TrafficSimulationController ctrlLocalRoad = new TrafficSimulationController(simLocalRoad, gridLocalRoad, viewLocalRoad, cellSize);
+        menuRoot.getChildren().addAll(btnHighway, btnSandbox);
 
-        // --- MAIN LAYOUT ---
-        VBox root = new VBox(20);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(30, 30, 10, 30));
-        root.setBackground(new Background(new BackgroundFill(Color.web("#1A252F"), null, null)));
-
-        root.getChildren().addAll(
-                createTitle("Highway A15 (Free Flow)"), viewHighway,
-                createTitle("Ring Road (Heavy Traffic)"), viewRingRoad,
-                createTitle("Country Road"), viewLocalRoad
-        );
-
-        // --- DASHBOARD: CONTROLS ---
-        HBox dashboard = new HBox(15);
-        dashboard.setAlignment(Pos.CENTER);
-        dashboard.setPadding(new Insets(20));
-        dashboard.setStyle("-fx-background-color: #2C3E50; -fx-border-color: #34495E; -fx-border-width: 2 0 0 0;");
-
-        // Play/Pause Button
-        Button btnPlayPause = new Button("⏸ Pause");
-        btnPlayPause.setCursor(Cursor.HAND);
-        btnPlayPause.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
-
-        // Step Button
-        Button btnStep = new Button("⏭ Step by step");
-        btnStep.setCursor(Cursor.HAND);
-        btnStep.setDisable(true);
-        btnStep.setStyle("-fx-background-color: #95A5A6; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
-
-        // --- NEW SANDBOX TOOLS ---
-        Button btnToolCar = new Button("Place Car");
-        btnToolCar.setCursor(Cursor.HAND);
-        btnToolCar.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
-
-        Button btnToolEraser = new Button("Eraser");
-        btnToolEraser.setCursor(Cursor.HAND);
-        btnToolEraser.setStyle("-fx-background-color: #7F8C8D; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5;");
-
-        // Tool Logic - Voiture
-        btnToolCar.setOnAction(e -> {
-            ctrlHighway.setCurrentTool("CAR");
-            ctrlRingRoad.setCurrentTool("CAR");
-            ctrlLocalRoad.setCurrentTool("CAR");
-
-            // Changement des curseurs pour le placement
-            viewHighway.setCursor(Cursor.CROSSHAIR);
-            viewRingRoad.setCursor(Cursor.CROSSHAIR);
-            viewLocalRoad.setCursor(Cursor.CROSSHAIR);
-
-            btnToolCar.setStyle("-fx-background-color: #2980B9; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
-            btnToolEraser.setStyle("-fx-background-color: #7F8C8D; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-width: 0;");
-        });
-
-        // Tool Logic - Gomme
-        btnToolEraser.setOnAction(e -> {
-            ctrlHighway.setCurrentTool("ERASE");
-            ctrlRingRoad.setCurrentTool("ERASE");
-            ctrlLocalRoad.setCurrentTool("ERASE");
-
-            // Changement des curseurs pour la gomme
-            viewHighway.setCursor(Cursor.OPEN_HAND);
-            viewRingRoad.setCursor(Cursor.OPEN_HAND);
-            viewLocalRoad.setCursor(Cursor.OPEN_HAND);
-
-            btnToolEraser.setStyle("-fx-background-color: #2C3E50; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-color: white; -fx-border-width: 2;");
-            btnToolCar.setStyle("-fx-background-color: #3498DB; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-border-width: 0;");
-        });
-
-        // Play/Pause Logic
-        btnPlayPause.setOnAction(e -> {
-            boolean newState = !ctrlHighway.isPaused();
-
-            ctrlHighway.setPaused(newState);
-            ctrlRingRoad.setPaused(newState);
-            ctrlLocalRoad.setPaused(newState);
-
-            if (newState) {
-                btnPlayPause.setText("▶ Resume");
-                btnPlayPause.setStyle("-fx-background-color: #2ECC71; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
-                btnStep.setDisable(false);
-                btnStep.setStyle("-fx-background-color: #F39C12; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
-            } else {
-                btnPlayPause.setText("⏸ Pause");
-                btnPlayPause.setStyle("-fx-background-color: #E74C3C; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
-                btnStep.setDisable(true);
-                btnStep.setStyle("-fx-background-color: #95A5A6; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 5; -fx-padding: 8 15;");
-            }
-        });
-
-        // Step Button Logic
-        btnStep.setOnAction(e -> {
-            ctrlHighway.step();
-            ctrlRingRoad.step();
-            ctrlLocalRoad.step();
-        });
-
-        Label sliderLabel = new Label("  |  Unexpected braking probability:");
-        sliderLabel.setTextFill(Color.WHITE);
-        sliderLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
-
-        Slider probaSlider = new Slider(0.0, 0.8, 0.2);
-        probaSlider.setShowTickLabels(true);
-        probaSlider.setShowTickMarks(true);
-        probaSlider.setMajorTickUnit(0.2);
-        probaSlider.setPrefWidth(250);
-
-        probaSlider.valueProperty().addListener((observable, oldValue, newValue) -> {
-            double newProba = newValue.doubleValue();
-            simHighway.setProbabiliteFreinage(newProba);
-            simRingRoad.setProbabiliteFreinage(newProba);
-            simLocalRoad.setProbabiliteFreinage(newProba);
-        });
-
-        // Ajout de tous les boutons au dashboard
-        dashboard.getChildren().addAll(btnPlayPause, btnStep, btnToolCar, btnToolEraser, sliderLabel, probaSlider);
-        root.getChildren().add(dashboard);
-
-        // Start simulations
-        ctrlHighway.start();
-        ctrlRingRoad.start();
-        ctrlLocalRoad.start();
-
-        Scene scene = new Scene(root, (90 * cellSize) + 100, 650);
+        Scene scene = new Scene(menuRoot, 1024, 768);
+        primaryStage.setTitle("Traffic Simulator - Menu");
         primaryStage.setScene(scene);
-        primaryStage.setResizable(false);
+        primaryStage.setFullScreen(true); // Forçage du Plein Écran
         primaryStage.show();
     }
 
-    private Label createTitle(String text) {
-        Label label = new Label(text);
-        label.setTextFill(Color.web("#ECF0F1"));
-        label.setFont(Font.font("Segoe UI", FontWeight.BOLD, 16));
-        return label;
-    }
+    // Initialise et lance la simulation selon le mode choisi
+    private void launchSimulation(boolean isSandbox) {
+        // ⭐ CONSTRUIRE UNE GRILLE GÉANTE SANS DÉZOOMER ⭐
+        // length = 120 avec cellSize = 16.0 occupe exactement 1920 pixels de large
+        int length = 120;
+        int lanes = 7;
+        double cellSize = 16.0;
 
-    private void populateRandomTraffic(Grid grid, double density, int maxSpeed) {
-        Random rand = new Random();
-        for (int lane = 0; lane < grid.getCells().length; lane++) {
-            for (int pos = 0; pos < grid.getLength(); pos++) {
-                if (rand.nextDouble() < density) {
-                    grid.placeCar(lane, pos, rand.nextInt(maxSpeed + 1));
+        Grid grid = new Grid(length, lanes);
+
+        // --- LOGIQUE DE SCULPTURE DU TERRAIN ---
+        if (isSandbox) {
+            // Mode Bac à sable : Un champ d'herbe vierge où tout est modifiable/supprimable
+            for (int l = 0; l < lanes; l++) {
+                for (int p = 0; p < length; p++) {
+                    grid.getCells()[l][p].setType(CellType.GRASS);
                 }
             }
+        } else {
+            // Mode Autoroute : Initialisation par défaut en herbe pour dessiner nos axes
+            for (int l = 0; l < lanes; l++) {
+                for (int p = 0; p < length; p++) {
+                    grid.getCells()[l][p].setType(CellType.GRASS);
+                }
+            }
+
+            // A. Les 3 Voies Principales de l'Autoroute (Voies 2, 4 et 5)
+            int[] mainLanes = {2, 4, 5};
+            for (int l : mainLanes) {
+                for (int p = 0; p < length; p++) {
+                    grid.getCells()[l][p].setType(CellType.ROAD);
+                }
+                // Générateurs de flux continu à gauche et destructeurs à droite
+                grid.getCells()[l][0].setType(CellType.ENTRY);
+                grid.getCells()[l][length - 1].setType(CellType.EXIT);
+            }
+
+            // B. PREMIÈRE VOIE D'INSERTION (Voie 1 - Se fond dans la Voie Principale 2)
+            grid.getCells()[1][10].setType(CellType.ENTRY); // Spawn de la première bretelle
+            for (int p = 11; p < 50; p++) {
+                grid.getCells()[1][p].setType(CellType.ROAD); // Voie d'accélération
+            }
+            grid.getCells()[1][50].setType(CellType.WALL); // Fin de la bretelle : force l'insertion à gauche
+
+            // C. DEUXIÈME VOIE D'INSERTION (Voie 3 - Se fond dans la Voie Principale 4)
+            grid.getCells()[3][60].setType(CellType.ENTRY); // Spawn de la deuxième bretelle plus loin
+            for (int p = 61; p < 100; p++) {
+                grid.getCells()[3][p].setType(CellType.ROAD); // Voie d'accélération
+            }
+            grid.getCells()[3][100].setType(CellType.WALL); // Fin de la bretelle : force l'insertion à gauche
         }
+
+        Simulation simulation = new Simulation();
+        SimulationTheme theme = SimulationTheme.createModernTheme();
+        TrafficCanvasView view = new TrafficCanvasView(length, lanes, cellSize, theme);
+        TrafficSimulationController controller = new TrafficSimulationController(simulation, grid, view, cellSize);
+
+        // --- STRUCTURATION DE L'INTERFACE DE SIMULATION (BorderPane) ---
+        BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color: #34495E;");
+        root.setCenter(view);
+
+        // Barre d'outils inférieure pour peindre/gommer le terrain
+        HBox toolbar = new HBox(12);
+        toolbar.setAlignment(Pos.CENTER);
+        toolbar.setStyle("-fx-padding: 15px; -fx-background-color: #1A252F;");
+
+        ToggleGroup toolGroup = new ToggleGroup();
+        String[] tools = {"CAR", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT"};
+
+        for (String tool : tools) {
+            ToggleButton btn = new ToggleButton(tool);
+            btn.setToggleGroup(toolGroup);
+            btn.setStyle("-fx-font-weight: bold; -fx-padding: 8px 15px;");
+            if ("CAR".equals(tool)) {
+                btn.setSelected(true);
+            }
+            btn.setOnAction(e -> controller.setCurrentTool(tool));
+            toolbar.getChildren().add(btn);
+        }
+
+        Button btnPause = new Button("Pause / Play");
+        btnPause.setStyle("-fx-base: #E67E22; -fx-text-fill: white;");
+        btnPause.setOnAction(e -> controller.setPaused(!controller.isPaused()));
+
+        Button btnStep = new Button("Tick (Step)");
+        btnStep.setOnAction(e -> controller.step());
+
+        Button btnMenu = new Button("Retour Menu");
+        btnMenu.setStyle("-fx-base: #C0392B; -fx-text-fill: white;");
+        btnMenu.setOnAction(e -> {
+            controller.stop();
+            showMainMenu();
+        });
+
+        toolbar.getChildren().addAll(btnPause, btnStep, btnMenu);
+        root.setBottom(toolbar);
+
+        Scene simScene = new Scene(root);
+        primaryStage.setScene(simScene);
+        primaryStage.setFullScreen(true); // Conserve le mode plein écran natif
+
+        controller.start();
     }
 
     public static void main(String[] args) {

@@ -25,7 +25,7 @@ public class FirstRules implements Rules {
 
         int length = grid.getLength();
         int distanceToAhead = 1;
-        while (distanceToAhead <= L_sa && !grid.getCells()[lane][(pos + distanceToAhead) % length].isVehicule()) {
+        while (distanceToAhead <= L_sa && !grid.getCells()[lane][(pos + distanceToAhead) % length].isObstacle()) {
             distanceToAhead++;
         }
         if (distanceToAhead > L_sa) {

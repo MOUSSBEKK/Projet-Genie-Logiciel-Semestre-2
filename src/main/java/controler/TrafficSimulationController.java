@@ -33,6 +33,7 @@ public class TrafficSimulationController {
     }
 
     // --- THE CUSTOM METHOD WE CREATED FOR MOUSE CLICKS ---
+    // --- LA MÉTHODE MISE À JOUR POUR LES CLICS SOURIS ---
     private void initMouseInteraction() {
         this.view.setOnMouseClicked(event -> {
             // Convert pixels to grid coordinates
@@ -42,15 +43,31 @@ public class TrafficSimulationController {
             // Check if the click is within the grid boundaries
             if (lane >= 0 && lane < grid.getCells().length && pos >= 0 && pos < grid.getLength()) {
 
-                // Apply the selected tool
+                // Appliquer l'outil sélectionné
                 if ("CAR".equals(currentTool)) {
-                    grid.placeCar(lane, pos, 0); // Place a stopped car
+                    grid.placeCar(lane, pos, 0);
                 } else if ("ERASE".equals(currentTool)) {
-                    grid.removeCar(lane, pos); // Erase the car
+                    // LA GOMME ABSOLUE : Enlève la voiture ET remet de l'asphalte
+                    grid.removeCar(lane, pos);
+                    grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
+                }
+                // ... (Le reste des outils ne change pas)
+
+                // 2. NOUVEAU : Outils pour le décor (Bac à sable)
+                else if ("ROAD".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
+                } else if ("GRASS".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.GRASS);
+                } else if ("WALL".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.WALL);
+                } else if ("ENTRY".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY);
+                } else if ("EXIT".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.EXIT);
                 }
 
                 // Redraw immediately if the game is paused so we can see our clicks
-                if (isPaused) {
+                if (isPaused()) {
                     view.render(grid, 1.0);
                 }
             }

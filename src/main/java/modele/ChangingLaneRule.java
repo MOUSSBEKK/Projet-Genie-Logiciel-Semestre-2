@@ -14,7 +14,7 @@ public class ChangingLaneRule implements Rules {
         if (leftLane >= grid.getCells().length) return;
 
         // 2. La case juste à côté est-elle occupée ?
-        if (grid.getCells()[leftLane][pos].isVehicule()) return;
+        if (grid.getCells()[leftLane][pos].isObstacle()) return;
 
         // --- NOUVEAU RADAR ---
         int spaceAheadCurrent = getSpaceAhead(grid, lane, pos);
@@ -58,8 +58,9 @@ public class ChangingLaneRule implements Rules {
             return vehicleAhead.getSpeed() < v.getMaxSpeed() || vehicleAhead.getSpeed() < v.getSpeed();
         }
 
-        // Si je suis bloqué (distance < safeAccelDist) mais qu'il n'y a pas de véhicule (cas très rare
-        // lié à la taille de la grille), je ne dépasse pas par défaut.
+        if (distanceToAhead < safeAccelDist && vehicleAhead == null) {
+            return true; // C'est un mur ou de l'herbe, on veut l'esquiver !
+        }
         return false;
     }
 
@@ -89,7 +90,7 @@ public class ChangingLaneRule implements Rules {
     private int getSpaceAhead(Grid grid, int lane, int pos) {
         int length = grid.getLength();
         int distance = 1;
-        while (distance <= length && !grid.getCells()[lane][(pos + distance) % length].isVehicule()) {
+        while (distance <= length && !grid.getCells()[lane][(pos + distance) % length].isObstacle()) {
             distance++;
         }
         return distance;
@@ -109,7 +110,7 @@ public class ChangingLaneRule implements Rules {
     private int getSpaceBehind(Grid grid, int lane, int pos) {
         int length = grid.getLength();
         int distance = 1;
-        while (distance <= length && !grid.getCells()[lane][(pos - distance + length) % length].isVehicule()) {
+        while (distance <= length && !grid.getCells()[lane][(pos - distance + length) % length].isObstacle()) {
             distance++;
         }
         return distance;

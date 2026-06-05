@@ -32,15 +32,33 @@ public class Simulation {
         int lanes = grid.getCells().length;
         Cell[][] oldCells = grid.getCells();
 
-        // ÉTAPE 1 : Calculer les nouvelles vitesses en parcourant la liste des règles ⭐
+        // --- NOUVEAU : GESTION DES ENTRÉES ET SORTIES ---
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
+                Cell c = oldCells[l][p];
 
-                // ⭐ On parcourt dynamiquement toutes les règles de la liste ⭐
+                // Garbage Collection : On détruit le véhicule sur la sortie
+                if (c.getType() == CellType.EXIT && c.isVehicule()) {
+                    c.setVehicule(null);
+                }
+
+                // Apparition : On génère une voiture aléatoirement sur les entrées vides
+                if (c.getType() == CellType.ENTRY && !c.isVehicule()) {
+                    // J'ai mis 5% (0.05) de chance d'apparition à chaque tick.
+                    // Tu pourras ajuster cette valeur si c'est trop bouché ou trop vide !
+                    if (Math.random() < 0.05) {
+                        c.setVehicule(new Vehicle(p, l, 1));
+                    }
+                }
+            }
+        }
+
+        // ÉTAPE 1 : Calculer les nouvelles vitesses en parcourant la liste des règles
+        for (int l = 0; l < lanes; l++) {
+            for (int p = 0; p < length; p++) {
                 for (Rules rule : rules) {
                     rule.apply(l, p, grid);
                 }
-
             }
         }
 
@@ -49,6 +67,8 @@ public class Simulation {
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
                 newCells[l][p] = new Cell(p, l);
+                // NOUVEAU : On n'oublie pas de copier le type de la case ! (Herbe, mur, etc.)
+                newCells[l][p].setType(oldCells[l][p].getType());
             }
         }
 
