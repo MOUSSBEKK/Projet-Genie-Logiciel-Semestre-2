@@ -29,7 +29,7 @@ public class Simulation {
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
                 for (int i = 0 ; i < allRule.size() ; i++ ){
-                    allRule.get(i).apply(grid, l, p);
+                    allRule.get(i).apply(grid, p, l);
                 }
             }
         }
