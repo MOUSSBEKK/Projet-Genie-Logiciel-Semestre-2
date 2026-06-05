@@ -1,13 +1,22 @@
 package modele;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Simulation {
     private final FirstRules speedRule = new FirstRules();
     private final RabattementRule rabattementRule = new RabattementRule();
     private final ChangingLaneRule changingLaneRule = new ChangingLaneRule();
 
+    // currentTick and observers list for statistics
+    private int currentTick = 0;
+    private final List<SimulationObserver> observers = new ArrayList<>();
+
+    public void addObserver(SimulationObserver observer) {
+        this.observers.add(observer);
+    }
 
     // set la proba de freinage sur fx
-
     public void setProbabiliteFreinage(double proba) {
         this.speedRule.setProbaFreinage(proba);
     }
@@ -59,5 +68,10 @@ public class Simulation {
 
         // ÉTAPE 4 : Remplacer l'ancienne route par la nouvelle
         grid.setCells(newCells);
+
+        this.currentTick++;
+        for (SimulationObserver observer : observers) {
+            observer.onTickCompleted(this.currentTick, grid);
+        }
     }
 }
