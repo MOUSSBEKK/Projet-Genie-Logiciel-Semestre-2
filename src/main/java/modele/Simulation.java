@@ -23,6 +23,10 @@ public class Simulation {
         this.speedRule.setProbaFreinage(proba);
     }
 
+    public int getCurrentTick() {
+        return this.currentTick;
+    }
+
     public void update(Grid grid) {
         int length = grid.getLength();
         int lanes = grid.getCells().length;

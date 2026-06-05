@@ -3,6 +3,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
@@ -29,7 +32,7 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        primaryStage.setTitle("Traffic Control Center");
+        primaryStage.setTitle("Traffic Control Center & Analytics");
 
         Simulation simHighway = new Simulation();
         Simulation simRingRoad = new Simulation();
@@ -56,17 +59,35 @@ public class MainApp extends Application {
         viewLocalRoad.setCursor(Cursor.CROSSHAIR); // Curseur cible par défaut
         TrafficSimulationController ctrlLocalRoad = new TrafficSimulationController(simLocalRoad, gridLocalRoad, viewLocalRoad, cellSize);
 
-        // --- MAIN LAYOUT ---
-        VBox root = new VBox(20);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(30, 30, 10, 30));
-        root.setBackground(new Background(new BackgroundFill(Color.web("#1A252F"), null, null)));
+        // --- LEFT LAYOUT: Simulation and roads ---
+        VBox leftLayout = new VBox(20);
+        leftLayout.setAlignment(Pos.CENTER);
+        leftLayout.setPadding(new Insets(30, 30, 10, 30));
+        leftLayout.setBackground(new Background(new BackgroundFill(Color.web("#1A252F"), null, null)));
 
-        root.getChildren().addAll(
+        leftLayout.getChildren().addAll(
                 createTitle("Highway A15 (Free Flow)"), viewHighway,
                 createTitle("Ring Road (Heavy Traffic)"), viewRingRoad,
                 createTitle("Country Road"), viewLocalRoad
         );
+
+        // --- RIGHT LAYOUT: Analytics ---
+        TabPane statsTabPane = new TabPane();
+        statsTabPane.setPrefWidth(450);
+        statsTabPane.setStyle("-fx-background-color: #2C3E50; -fx-border-color: #34495E; -fx-border-width: 0 0 0 2;");
+
+        statsTabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+
+        // Onglet 1 : Highway
+        Tab tabHighway = new Tab("Highway", ctrlHighway.getStatsView());
+
+        // Onglet 2 : Ring Road
+        Tab tabRingRoad = new Tab("Ring Road", ctrlRingRoad.getStatsView());
+
+        // Onglet 3 : Country Road
+        Tab tabLocalRoad = new Tab("Country Road", ctrlLocalRoad.getStatsView());
+
+        statsTabPane.getTabs().addAll(tabHighway, tabRingRoad, tabLocalRoad);
 
         // --- DASHBOARD: CONTROLS ---
         HBox dashboard = new HBox(15);
@@ -171,14 +192,18 @@ public class MainApp extends Application {
 
         // Ajout de tous les boutons au dashboard
         dashboard.getChildren().addAll(btnPlayPause, btnStep, btnToolCar, btnToolEraser, sliderLabel, probaSlider);
-        root.getChildren().add(dashboard);
+        leftLayout.getChildren().add(dashboard);
+
+        // --- MASTER CONTAINER ---
+        HBox masterLayout = new HBox();
+        masterLayout.getChildren().addAll(leftLayout, statsTabPane);
 
         // Start simulations
         ctrlHighway.start();
         ctrlRingRoad.start();
         ctrlLocalRoad.start();
 
-        Scene scene = new Scene(root, (90 * cellSize) + 100, 650);
+        Scene scene = new Scene(masterLayout, (90 * cellSize) + 100 + 450, 750);
         primaryStage.setScene(scene);
         primaryStage.setResizable(false);
         primaryStage.show();

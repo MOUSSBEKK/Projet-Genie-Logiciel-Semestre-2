@@ -1,9 +1,15 @@
 package controler;
 
 import javafx.animation.AnimationTimer;
+
 import modele.Grid;
 import modele.Simulation;
+import modele.statistics.AverageSpeedMetric;
+import modele.statistics.DensityMetric;
+import modele.statistics.StatisticsManager;
+
 import vue.TrafficCanvasView;
+import vue.TrafficStatsView;
 
 public class TrafficSimulationController {
     private final Simulation simulation;
@@ -13,6 +19,9 @@ public class TrafficSimulationController {
     private long lastUpdate = 0;
 
     private boolean isPaused = false;
+
+    private final StatisticsManager statsManager;
+    private TrafficStatsView statsView;
 
     // --- NEW ATTRIBUTES FOR THE EDITOR ---
     private final double cellSize;
@@ -27,6 +36,16 @@ public class TrafficSimulationController {
         this.grid = grid;
         this.view = view;
         this.cellSize = cellSize;
+
+        this.statsManager = new StatisticsManager();
+
+        // Register all desired metrics
+        this.statsManager.registerMetric(new AverageSpeedMetric());
+        this.statsManager.registerMetric(new DensityMetric());
+
+        this.simulation.addObserver(this.statsManager);
+
+        this.statsView = new TrafficStatsView(this.statsManager);
 
         initLoop();
         initMouseInteraction(); // 1. We call the custom method here
@@ -74,6 +93,8 @@ public class TrafficSimulationController {
                 if (!isPaused) {
                     if (now - lastUpdate >= updateIntervalNanos) {
                         simulation.update(grid);
+                        // update graphics
+                        statsView.updateRealTime(simulation.getCurrentTick(), statsManager);
                         lastUpdate = now;
                     }
 
@@ -104,7 +125,16 @@ public class TrafficSimulationController {
     public void step() {
         if (isPaused) {
             simulation.update(grid);
+            statsView.updateRealTime(simulation.getCurrentTick(), statsManager);
             view.render(grid, 1.0);
         }
+    }
+
+    public TrafficStatsView getStatsView() {
+        return statsView;
+    }
+
+    public StatisticsManager getStatsManager() {
+        return statsManager;
     }
 }
