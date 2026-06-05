@@ -12,6 +12,8 @@ public class Simulation {
         allRule.add(new Acceleration());
         allRule.add(new Deceleration());
         allRule.add(probaRandomisation);
+        allRule.add(new RabattementRule());
+        allRule.add(new ChangingLaneRule());
         allRule.add(new Movement());
     }
 

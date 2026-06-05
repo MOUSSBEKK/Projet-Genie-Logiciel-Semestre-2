@@ -1,6 +1,9 @@
 package modele;
 
-public class Grid {
+import java.io.Serializable;
+
+public class Grid implements Serializable {
+    private static final long serialVersionUID = 1L;
     private int length;       // Longueur de la route
     private int laneCount;    // Nombre de voies
     private Cell[][] cells;   // La matrice (Automate cellulaire)
