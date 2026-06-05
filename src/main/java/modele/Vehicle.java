@@ -9,6 +9,10 @@ public class Vehicle implements Serializable {
     public enum Behavior { CALM, DISTRACTED, PANICKED, CRAZY }
     public enum VehicleState { GOOD_CONDITION, STOPPED }
 
+    // --- CONSTANTES PHYSIQUES ---
+    // 1 case/seconde = 7.5 m/s = 27 km/h
+    private static final int KMH_PER_SPEED_UNIT = 27;
+
     // --- ATTRIBUTS DE BASE ---
     private int x;
     private int y;
@@ -26,8 +30,7 @@ public class Vehicle implements Serializable {
         this.y = y;
         this.speed = speed;
 
-        // Valeurs par défaut nécessaires pour les nouvelles règles de simulation
-        this.maxSpeed = 5;
+        this.maxSpeed = 5; // Équivaut à 135 km/h (5 * 27)
         this.acceleration = 1;
         this.behavior = Behavior.CALM;
         this.state = (speed == 0) ? VehicleState.STOPPED : VehicleState.GOOD_CONDITION;
@@ -43,13 +46,20 @@ public class Vehicle implements Serializable {
     public int getSpeed() { return speed; }
     public void setSpeed(int speed) {
         this.speed = speed;
-
-        // Mise à jour automatique de l'état si la voiture s'arrête
         if (this.speed == 0) {
             this.state = VehicleState.STOPPED;
         } else {
             this.state = VehicleState.GOOD_CONDITION;
         }
+    }
+
+    // ⭐ NOUVEAU : Méthodes de conversion pour l'affichage (km/h) ⭐
+    public int getSpeedKmh() {
+        return speed * KMH_PER_SPEED_UNIT;
+    }
+
+    public int getMaxSpeedKmh() {
+        return maxSpeed * KMH_PER_SPEED_UNIT;
     }
 
     // --- GETTERS & SETTERS (Attributs physiques) ---

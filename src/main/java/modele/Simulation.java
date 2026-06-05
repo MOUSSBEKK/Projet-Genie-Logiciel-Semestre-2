@@ -1,15 +1,30 @@
 package modele;
 
-public class Simulation {
-    private final FirstRules speedRule = new FirstRules();
-    private final RabattementRule rabattementRule = new RabattementRule();
-    private final ChangingLaneRule changingLaneRule = new ChangingLaneRule();
+import java.util.ArrayList;
+import java.util.List;
 
+public class Simulation {
+    // ⭐ Remplacement des attributs individuels par une liste commune ⭐
+    private final List<Rules> rules;
+
+    public Simulation() {
+        this.rules = new ArrayList<>();
+
+        // On remplit la liste dans l'ordre exact d'exécution souhaité
+        this.rules.add(new FirstRules());
+        this.rules.add(new RabattementRule());
+        this.rules.add(new ChangingLaneRule());
+    }
 
     // set la proba de freinage sur fx
-
     public void setProbabiliteFreinage(double proba) {
-        this.speedRule.setProbaFreinage(proba);
+        // Comme les règles sont dans une liste, on la parcourt pour trouver l'instance de FirstRules
+        for (Rules rule : rules) {
+            if (rule instanceof FirstRules) {
+                ((FirstRules) rule).setProbaFreinage(proba);
+                break; // On arrête la recherche dès qu'on l'a trouvée
+            }
+        }
     }
 
     public void update(Grid grid) {
@@ -17,12 +32,14 @@ public class Simulation {
         int lanes = grid.getCells().length;
         Cell[][] oldCells = grid.getCells();
 
-        // ÉTAPE 1 : Calculer les nouvelles vitesses de toutes les voitures
+        // ÉTAPE 1 : Calculer les nouvelles vitesses en parcourant la liste des règles ⭐
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
-                speedRule.apply(l, p, grid);
-                rabattementRule.apply(l,p,grid);
-                changingLaneRule.apply(l,p,grid);
+
+                // ⭐ On parcourt dynamiquement toutes les règles de la liste ⭐
+                for (Rules rule : rules) {
+                    rule.apply(l, p, grid);
+                }
 
             }
         }
