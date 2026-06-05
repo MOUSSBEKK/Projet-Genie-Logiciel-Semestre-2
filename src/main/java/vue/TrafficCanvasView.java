@@ -53,40 +53,38 @@ public class TrafficCanvasView extends Canvas {
 
                 if (cell.isVehicule()) {
                     Vehicle v = cell.getVehicule();
+                    // Dessiner uniquement depuis la cellule tête pour éviter les doublons
+                    if (v.getX() != pos) continue;
+
                     int speed = v.getSpeed();
+                    int L = v.getLength();
 
                     // --- LA MAGIE DE LA FLUIDITÉ ---
-                    // On calcule où était la voiture au tour précédent, et on la fait glisser vers sa nouvelle position
-                    double trueCellX = v.getX() - (speed * (1.0 - progress));
+                    double headTrueX = v.getX() - (speed * (1.0 - progress));
+                    if (headTrueX < 0) headTrueX += length;
 
-                    // Gestion du "bouclage" si la voiture traverse le bord de l'écran
-                    if (trueCellX < 0) {
-                        trueCellX += length;
-                    }
+                    // Calculer la position du début (queue) du véhicule
+                    double tailTrueX = headTrueX - (L - 1);
+                    if (tailTrueX < 0) tailTrueX += length;
 
-                    // Position finale en pixels sur l'écran
-                    double x = trueCellX * cellSize;
+                    double x = tailTrueX * cellSize;
                     double y = lane * cellSize;
+                    double width = cellSize * L;
 
                     // --- LE DESIGN DE LA VOITURE ---
-                    // A. Carrosserie (Couleur dynamique selon la vitesse)
                     Color vehicleColor = speed > 0
                             ? theme.lowSpeedColor().interpolate(theme.highSpeedColor(), Math.min((double) speed / 5.0, 1.0))
                             : theme.lowSpeedColor();
                     gc.setFill(vehicleColor);
-                    gc.fillRoundRect(x + 2, y + 2, cellSize - 4, cellSize - 4, 6, 6);
+                    gc.fillRoundRect(x + 2, y + 2, width - 4, cellSize - 4, 6, 6);
 
-                    // B. Pare-brise avant (vers la droite)
+                    // Pare-brise et phares : ajuster pour la longueur minimale
                     gc.setFill(Color.web("#1A252F"));
-                    gc.fillRoundRect(x + cellSize - 8, y + 4, 4, cellSize - 8, 2, 2);
-
-                    // C. Lunette arrière (vers la gauche)
+                    gc.fillRoundRect(x + width - 8, y + 4, 4, cellSize - 8, 2, 2);
                     gc.fillRect(x + 4, y + 4, 3, cellSize - 8);
-
-                    // D. Phares avant (Jaunes)
                     gc.setFill(Color.LIGHTYELLOW);
-                    gc.fillOval(x + cellSize - 3, y + 3, 3, 3); // Haut
-                    gc.fillOval(x + cellSize - 3, y + cellSize - 6, 3, 3); // Bas
+                    gc.fillOval(x + width - 3, y + 3, 3, 3);
+                    gc.fillOval(x + width - 3, y + cellSize - 6, 3, 3);
                 }
             }
         }

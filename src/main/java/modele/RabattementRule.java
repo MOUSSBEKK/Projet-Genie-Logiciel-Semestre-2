@@ -13,8 +13,13 @@ public class RabattementRule implements Rules {
         // 1. Vérification des bordures (est-on déjà sur la voie tout à droite ?)
         if (rightLane < 0) return;
 
-        // 2. VÉRIFICATION CRUCIALE : La case juste à droite est-elle occupée ?
-        if (grid.getCells()[rightLane][pos].isVehicule()) return;
+        // 2. VÉRIFICATION CRUCIALE : vérifier la place nécessaire pour toute la longueur du véhicule
+        int L = v.getLength();
+        for (int i = 0; i < L; i++) {
+            int idx = pos - i;
+            if (idx < 0) idx = (idx % grid.getLength() + grid.getLength()) % grid.getLength();
+            if (grid.getCells()[rightLane][idx].isVehicule()) return;
+        }
 
         int spaceAheadRight = getSpaceAhead(grid, rightLane, pos);
         int spaceBehindRight = getSpaceBehind(grid, rightLane, pos);
@@ -22,9 +27,15 @@ public class RabattementRule implements Rules {
         // 3. Le rabattement est-il sûr ?
         if (rationalLaneChanging(v, spaceAheadRight, spaceBehindRight)) {
 
-            // --- ACTION : RABATTEMENT ---
-            grid.getCells()[rightLane][pos].setVehicule(v);
-            grid.getCells()[lane][pos].setVehicule(null);
+            // --- ACTION : RABATTEMENT --- (déplacer toute la longueur)
+            for (int i = 0; i < L; i++) {
+                int idx = pos - i;
+                if (idx < 0) idx = (idx % grid.getLength() + grid.getLength()) % grid.getLength();
+                grid.getCells()[rightLane][idx].setVehicule(v);
+                if (grid.getCells()[lane][idx].getVehicule() == v) {
+                    grid.getCells()[lane][idx].setVehicule(null);
+                }
+            }
             v.setY(rightLane);
         }
     }

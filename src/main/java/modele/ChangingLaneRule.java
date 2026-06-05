@@ -13,8 +13,14 @@ public class ChangingLaneRule implements Rules {
         // 1. Vérification des bordures
         if (leftLane >= grid.getCells().length) return;
 
-        // 2. La case juste à côté est-elle occupée ?
-        if (grid.getCells()[leftLane][pos].isVehicule()) return;
+        // 2. Vérifier que la place nécessaire sur la voie de gauche est libre pour toute la longueur du véhicule
+        Vehicle vHere = cell.getVehicule();
+        int L = vHere.getLength();
+        for (int i = 0; i < L; i++) {
+            int idx = pos - i;
+            if (idx < 0) idx = (idx % grid.getLength() + grid.getLength()) % grid.getLength();
+            if (grid.getCells()[leftLane][idx].isVehicule()) return;
+        }
 
         // --- NOUVEAU RADAR ---
         int spaceAheadCurrent = getSpaceAhead(grid, lane, pos);
@@ -31,8 +37,15 @@ public class ChangingLaneRule implements Rules {
                     forceLaneChanging(v, spaceAheadLeft, spaceBehindLeft)) {
 
                 // --- ACTION : CHANGEMENT DE VOIE ---
-                grid.getCells()[leftLane][pos].setVehicule(v);
-                grid.getCells()[lane][pos].setVehicule(null);
+                // On déplace toute la longueur du véhicule vers la voie de gauche
+                for (int i = 0; i < L; i++) {
+                    int idx = pos - i;
+                    if (idx < 0) idx = (idx % grid.getLength() + grid.getLength()) % grid.getLength();
+                    grid.getCells()[leftLane][idx].setVehicule(v);
+                    if (grid.getCells()[lane][idx].getVehicule() == v) {
+                        grid.getCells()[lane][idx].setVehicule(null);
+                    }
+                }
                 v.setY(leftLane);
             }
         }
