@@ -1,5 +1,7 @@
 package modele;
 
+import modele.statistics.SimulationObserver;
+
 import java.util.ArrayList;
 import java.util.List;
 

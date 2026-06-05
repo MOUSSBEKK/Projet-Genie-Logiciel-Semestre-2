@@ -1,4 +1,8 @@
-package modele;
+package modele.statistics;
+
+import modele.Cell;
+import modele.Grid;
+import modele.Vehicle;
 
 import java.util.ArrayList;
 import java.util.List;

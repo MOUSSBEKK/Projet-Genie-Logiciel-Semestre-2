@@ -1,4 +1,6 @@
-package modele;
+package modele.statistics;
+
+import modele.Vehicle;
 
 import java.util.List;
 import java.util.Map;
