@@ -4,6 +4,8 @@ import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
@@ -25,79 +27,87 @@ public class MainApp extends Application {
         showMainMenu();
     }
 
-    // Affiche le menu d'accueil plein écran
+    /**
+     * Affiche le menu principal de l'application en plein écran.
+     */
     private void showMainMenu() {
         VBox menuRoot = new VBox(25);
         menuRoot.setAlignment(Pos.CENTER);
         menuRoot.setStyle("-fx-background-color: #2C3E50;");
 
+        Label titleLabel = new Label("TRAFFIC SIMULATOR");
+        titleLabel.setStyle("-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #ECF0F1; -fx-padding: 0 0 20px 0;");
+
         Button btnHighway = new Button("Exemple Autoroute");
-        btnHighway.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 300px; -fx-base: #34495E; -fx-text-fill: white;");
+        btnHighway.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 320px; -fx-base: #34495E; -fx-text-fill: white; -fx-cursor: hand;");
         btnHighway.setOnAction(e -> launchSimulation(false));
 
         Button btnSandbox = new Button("Bac à Sable (Vide)");
-        btnSandbox.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 300px; -fx-base: #16A085; -fx-text-fill: white;");
+        btnSandbox.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 320px; -fx-base: #16A085; -fx-text-fill: white; -fx-cursor: hand;");
         btnSandbox.setOnAction(e -> launchSimulation(true));
 
-        menuRoot.getChildren().addAll(btnHighway, btnSandbox);
+        menuRoot.getChildren().addAll(titleLabel, btnHighway, btnSandbox);
 
         Scene scene = new Scene(menuRoot, 1024, 768);
         primaryStage.setTitle("Traffic Simulator - Menu");
         primaryStage.setScene(scene);
-        primaryStage.setFullScreen(true); // Forçage du Plein Écran
+        primaryStage.setFullScreen(true); // Forçage du mode plein écran natif
         primaryStage.show();
     }
 
-    // Initialise et lance la simulation selon le mode choisi
+    /**
+     * Initialise et lance l'interface de la simulation.
+     * @param isSandbox true si l'utilisateur choisit le mode bac à sable vide, false pour l'autoroute.
+     */
     private void launchSimulation(boolean isSandbox) {
-        // ⭐ CONSTRUIRE UNE GRILLE GÉANTE SANS DÉZOOMER ⭐
-        // length = 120 avec cellSize = 16.0 occupe exactement 1920 pixels de large
+        // Définition d'une grille longue (120 cases) avec le ratio d'origine (16 pixels)
+        // 120 * 16 = 1920 pixels de large, idéal pour occuper un écran complet sans dézoomer.
         int length = 120;
         int lanes = 7;
         double cellSize = 16.0;
 
         Grid grid = new Grid(length, lanes);
 
-        // --- LOGIQUE DE SCULPTURE DU TERRAIN ---
+        // --- CONFIGURATION INITIALISE DU TERRAIN ---
         if (isSandbox) {
-            // Mode Bac à sable : Un champ d'herbe vierge où tout est modifiable/supprimable
+            // Mode Bac à sable : Remplissage intégral d'herbe. Tout est modifiable/supprimable.
             for (int l = 0; l < lanes; l++) {
                 for (int p = 0; p < length; p++) {
                     grid.getCells()[l][p].setType(CellType.GRASS);
                 }
             }
         } else {
-            // Mode Autoroute : Initialisation par défaut en herbe pour dessiner nos axes
+            // Mode Autoroute : On initialise d'abord tout en herbe pour sculpter les axes propres
             for (int l = 0; l < lanes; l++) {
                 for (int p = 0; p < length; p++) {
                     grid.getCells()[l][p].setType(CellType.GRASS);
                 }
             }
 
-            // A. Les 3 Voies Principales de l'Autoroute (Voies 2, 4 et 5)
+            // Axes principaux de l'autoroute (Voies indexées 2, 4 et 5)
             int[] mainLanes = {2, 4, 5};
             for (int l : mainLanes) {
                 for (int p = 0; p < length; p++) {
                     grid.getCells()[l][p].setType(CellType.ROAD);
                 }
-                // Générateurs de flux continu à gauche et destructeurs à droite
+                // Sources de trafic continu à gauche et collecteurs de mémoire en bout de course à droite
                 grid.getCells()[l][0].setType(CellType.ENTRY);
                 grid.getCells()[l][length - 1].setType(CellType.EXIT);
             }
 
-            // B. PREMIÈRE VOIE D'INSERTION (Voie 1 - Se fond dans la Voie Principale 2)
-            grid.getCells()[1][10].setType(CellType.ENTRY); // Spawn de la première bretelle
+            // PREMIÈRE BRETELLE D'INSERTION (Voie indexée 1 -> Insertion vers la Voie 2)
+            grid.getCells()[1][10].setType(CellType.ENTRY); // Entrée de la bretelle
             for (int p = 11; p < 50; p++) {
                 grid.getCells()[1][p].setType(CellType.ROAD); // Voie d'accélération
             }
-            grid.getCells()[1][50].setType(CellType.WALL); // Fin de la bretelle : force l'insertion à gauche
+            grid.getCells()[1][50].setType(CellType.WALL); // Mur de fin : provoque le rabattement forcé
 
-            // C. DEUXIÈME VOIE D'INSERTION (Voie 3 - Se fond dans la Voie Principale 4)
-            grid.getCells()[3][60].setType(CellType.ENTRY); // Spawn de la deuxième bretelle plus loin
+            // DEUXIÈME BRETELLE D'INSERTION (Voie indexée 3 -> Insertion vers la Voie 4)
+            grid.getCells()[3][60].setType(CellType.ENTRY); // Entrée située plus loin sur le tracé
             for (int p = 61; p < 100; p++) {
                 grid.getCells()[3][p].setType(CellType.ROAD); // Voie d'accélération
             }
-            grid.getCells()[3][100].setType(CellType.WALL); // Fin de la bretelle : force l'insertion à gauche
+            grid.getCells()[3][100].setType(CellType.WALL); // Mur de fin : provoque le rabattement forcé
         }
 
         Simulation simulation = new Simulation();
@@ -105,50 +115,67 @@ public class MainApp extends Application {
         TrafficCanvasView view = new TrafficCanvasView(length, lanes, cellSize, theme);
         TrafficSimulationController controller = new TrafficSimulationController(simulation, grid, view, cellSize);
 
-        // --- STRUCTURATION DE L'INTERFACE DE SIMULATION (BorderPane) ---
+        // --- ENCAPSULATION DE L'INTERFACE (BorderPane) ---
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #34495E;");
         root.setCenter(view);
 
-        // Barre d'outils inférieure pour peindre/gommer le terrain
+        // Barre d'outils inférieure (Contrôles et Pinceaux)
         HBox toolbar = new HBox(12);
         toolbar.setAlignment(Pos.CENTER);
         toolbar.setStyle("-fx-padding: 15px; -fx-background-color: #1A252F;");
 
+        // Groupe exclusif pour les outils de dessin
         ToggleGroup toolGroup = new ToggleGroup();
         String[] tools = {"CAR", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT"};
 
         for (String tool : tools) {
             ToggleButton btn = new ToggleButton(tool);
             btn.setToggleGroup(toolGroup);
-            btn.setStyle("-fx-font-weight: bold; -fx-padding: 8px 15px;");
+            btn.setStyle("-fx-font-weight: bold; -fx-padding: 8px 15px; -fx-cursor: hand;");
             if ("CAR".equals(tool)) {
-                btn.setSelected(true);
+                btn.setSelected(true); // Sélection par défaut
             }
             btn.setOnAction(e -> controller.setCurrentTool(tool));
             toolbar.getChildren().add(btn);
         }
 
+        // --- ZONE DE RÉGLAGE DYNAMIQUE DU FREINAGE ---
+        Label probaLabel = new Label("Freinage : 20%");
+        probaLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 5px 0 15px;");
+
+        Slider probaSlider = new Slider(0.0, 1.0, 0.2);
+        probaSlider.setPrefWidth(140);
+        probaSlider.setStyle("-fx-cursor: hand;");
+        probaSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            double proba = newVal.doubleValue();
+            simulation.setProbabiliteFreinage(proba);
+            probaLabel.setText(String.format("Freinage : %.0f%%", proba * 100));
+        });
+
+        // --- BOUTONS DE CONTRÔLE DE FLUX ---
         Button btnPause = new Button("Pause / Play");
-        btnPause.setStyle("-fx-base: #E67E22; -fx-text-fill: white;");
+        btnPause.setStyle("-fx-base: #E67E22; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
         btnPause.setOnAction(e -> controller.setPaused(!controller.isPaused()));
 
         Button btnStep = new Button("Tick (Step)");
+        btnStep.setStyle("-fx-font-weight: bold; -fx-cursor: hand;");
         btnStep.setOnAction(e -> controller.step());
 
         Button btnMenu = new Button("Retour Menu");
-        btnMenu.setStyle("-fx-base: #C0392B; -fx-text-fill: white;");
+        btnMenu.setStyle("-fx-base: #C0392B; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
         btnMenu.setOnAction(e -> {
-            controller.stop();
+            controller.stop(); // Interruption propre de la boucle d'animation
             showMainMenu();
         });
 
-        toolbar.getChildren().addAll(btnPause, btnStep, btnMenu);
+        // Assemblage final des commandes dans la barre inférieure
+        toolbar.getChildren().addAll(probaLabel, probaSlider, btnPause, btnStep, btnMenu);
         root.setBottom(toolbar);
 
         Scene simScene = new Scene(root);
         primaryStage.setScene(simScene);
-        primaryStage.setFullScreen(true); // Conserve le mode plein écran natif
+        primaryStage.setFullScreen(true); // Maintien de l'affichage plein écran
 
         controller.start();
     }
