@@ -8,6 +8,7 @@ public class Vehicle implements Serializable {
     // --- ÉNUMÉRATIONS ---
     public enum Behavior { CALM, DISTRACTED, PANICKED, CRAZY }
     public enum VehicleState { GOOD_CONDITION, STOPPED }
+    public enum VehicleType { CAR, TRUCK, BUS }
 
     // --- CONSTANTES PHYSIQUES ---
     // 1 case/seconde = 7.5 m/s = 27 km/h
@@ -17,6 +18,8 @@ public class Vehicle implements Serializable {
     private int x;
     private int y;
     private int speed;
+    // taille en nombre de cellules que le véhicule occupe (1 = véhicule standard)
+    private int length = 1;
 
     // --- ATTRIBUTS AVANCÉS (Physique & Psychologie) ---
     private int maxSpeed;
@@ -34,6 +37,20 @@ public class Vehicle implements Serializable {
         this.acceleration = 1;
         this.behavior = Behavior.CALM;
         this.state = (speed == 0) ? VehicleState.STOPPED : VehicleState.GOOD_CONDITION;
+    }
+
+    // nouveau constructeur permettant de définir le type (et donc la taille)
+    public Vehicle(int x, int y, int speed, VehicleType type) {
+        this(x, y, speed);
+        switch (type) {
+            case TRUCK:
+                this.length = 2; break;
+            case BUS:
+                this.length = 3; break;
+            case CAR:
+            default:
+                this.length = 1; break;
+        }
     }
 
     // --- GETTERS & SETTERS (Position et Vitesse) ---
@@ -75,4 +92,8 @@ public class Vehicle implements Serializable {
 
     public VehicleState getState() { return state; }
     public void setState(VehicleState state) { this.state = state; }
+
+    // --- Type & Taille ---
+    public int getLength() { return length; }
+    public void setLength(int length) { this.length = Math.max(1, length); }
 }

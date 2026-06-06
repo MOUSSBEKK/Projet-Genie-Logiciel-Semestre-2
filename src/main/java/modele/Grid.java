@@ -41,15 +41,29 @@ public class Grid implements Serializable {
 
             // 1. On crée le nouveau véhicule avec ses coordonnées et sa vitesse
             Vehicle newVehicle = new Vehicle(pos, lane, speed);
-
-            // 2. On le place dans la cellule correspondante
-            this.cells[lane][pos].setVehicule(newVehicle);
+            // place vehicle occupying its length (default 1)
+            int L = newVehicle.getLength();
+            for (int i = 0; i < L; i++) {
+                int idx = pos - i;
+                if (idx < 0) break; // ne pas écrire en dehors
+                this.cells[lane][idx].setVehicule(newVehicle);
+            }
         }
     }
 
     public void removeCar(int lane, int pos) {
         if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
-            this.cells[lane][pos].setVehicule(null);
+            Vehicle v = this.cells[lane][pos].getVehicule();
+            if (v == null) return;
+            int L = v.getLength();
+            for (int i = 0; i < L; i++) {
+                int idx = pos - i;
+                if (idx < 0) break;
+                // only clear if it's the same vehicle reference
+                if (this.cells[lane][idx].getVehicule() == v) {
+                    this.cells[lane][idx].setVehicule(null);
+                }
+            }
         }
     }
 
@@ -59,6 +73,19 @@ public class Grid implements Serializable {
             for (int pos = 0; pos < length; pos++) {
                 // Le constructeur de Cell initialise déjà vehiculePresent à null
                 this.cells[lane][pos] = new Cell(pos, lane);
+            }
+        }
+    }
+
+    // Permet de placer un véhicule d'un type particulier (CAR, TRUCK, BUS)
+    public void placeVehicle(int lane, int pos, int speed, Vehicle.VehicleType type) {
+        if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
+            Vehicle newVehicle = new Vehicle(pos, lane, speed, type);
+            int L = newVehicle.getLength();
+            for (int i = 0; i < L; i++) {
+                int idx = pos - i;
+                if (idx < 0) break;
+                this.cells[lane][idx].setVehicule(newVehicle);
             }
         }
     }
