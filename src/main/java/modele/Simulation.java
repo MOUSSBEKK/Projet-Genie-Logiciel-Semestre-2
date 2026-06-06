@@ -4,25 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Simulation {
-    // ⭐ Remplacement des attributs individuels par une liste commune ⭐
     private final List<Rules> rules;
 
     public Simulation() {
         this.rules = new ArrayList<>();
-
-        // On remplit la liste dans l'ordre exact d'exécution souhaité
+        // L'ordre d'exécution des règles du modèle de Nagel-Schreckenberg étendu
         this.rules.add(new FirstRules());
         this.rules.add(new RabattementRule());
         this.rules.add(new ChangingLaneRule());
     }
 
-    // set la proba de freinage sur fx
     public void setProbabiliteFreinage(double proba) {
-        // Comme les règles sont dans une liste, on la parcourt pour trouver l'instance de FirstRules
         for (Rules rule : rules) {
             if (rule instanceof FirstRules) {
                 ((FirstRules) rule).setProbaFreinage(proba);
-                break; // On arrête la recherche dès qu'on l'a trouvée
+                break;
             }
         }
     }
@@ -32,64 +28,99 @@ public class Simulation {
         int lanes = grid.getCells().length;
         Cell[][] oldCells = grid.getCells();
 
-        // --- NOUVEAU : GESTION DES ENTRÉES ET SORTIES ---
+        // --- 1. GESTION DES ENTRÉES ET SORTIES ---
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
                 Cell c = oldCells[l][p];
 
-                // Garbage Collection : On détruit le véhicule sur la sortie
+                // Sortie : On libère toutes les cases occupées par ce véhicule
                 if (c.getType() == CellType.EXIT && c.isVehicule()) {
-                    c.setVehicule(null);
+                    Vehicle v = c.getVehicule();
+                    int rearPos = v.getX();
+                    for (int i = 0; i < v.getLength(); i++) {
+                        int idx = rearPos - i;
+                        if (idx >= 0 && oldCells[l][idx].getVehicule() == v) {
+                            oldCells[l][idx].setVehicule(null);
+                        }
+                    }
                 }
 
-                // Apparition : On génère une voiture aléatoirement sur les entrées vides
+                // Entrée : Apparition aléatoire pondérée
                 if (c.getType() == CellType.ENTRY && !c.isVehicule()) {
-                    // J'ai mis 5% (0.05) de chance d'apparition à chaque tick.
-                    // Tu pourras ajuster cette valeur si c'est trop bouché ou trop vide !
-                    if (Math.random() < 0.05) {
-                        c.setVehicule(new Vehicle(p, l, 1));
+                    if (Math.random() < 0.05) { // 5% de chance d'apparition
+                        double typeRand = Math.random();
+                        Vehicle newV;
+                        if (typeRand < 0.70) {
+                            newV = new Car(p, l, 1);
+                        } else if (typeRand < 0.85) {
+                            newV = new Truck(p, l, 1);
+                        } else {
+                            newV = new Bus(p, l, 1);
+                        }
+
+                        for (int i = 0; i < newV.getLength(); i++) {
+                            int idx = p - i;
+                            if (idx >= 0) {
+                                oldCells[l][idx].setVehicule(newV);
+                            }
+                        }
                     }
                 }
             }
         }
 
-        // ÉTAPE 1 : Calculer les nouvelles vitesses en parcourant la liste des règles
+        // ÉTAPE 1 : Calculer les nouvelles vitesses/voies
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
-                for (Rules rule : rules) {
-                    rule.apply(l, p, grid);
+                Cell cell = oldCells[l][p];
+                if (cell.isVehicule() && cell.getVehicule().getX() == p && cell.getVehicule().getY() == l) {
+                    for (Rules rule : rules) {
+                        rule.apply(l, p, grid);
+                    }
                 }
             }
         }
 
-        // ÉTAPE 2 : Préparer une nouvelle route vide (Le Buffer)
+        // ÉTAPE 2 : Préparer une nouvelle route vide
         Cell[][] newCells = new Cell[lanes][length];
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
                 newCells[l][p] = new Cell(p, l);
-                // NOUVEAU : On n'oublie pas de copier le type de la case ! (Herbe, mur, etc.)
                 newCells[l][p].setType(oldCells[l][p].getType());
             }
         }
 
-        // ÉTAPE 3 : Déplacer physiquement les voitures sur la nouvelle route
+        // ÉTAPE 3 : Déplacer physiquement les voitures
+        List<Vehicle> movedVehicles = new ArrayList<>();
+
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
                 Cell currentCell = oldCells[l][p];
 
                 if (currentCell.isVehicule()) {
                     Vehicle v = currentCell.getVehicule();
+
+                    if (movedVehicles.contains(v)) {
+                        continue;
+                    }
+
                     int currentSpeed = v.getSpeed();
+                    int targetLane = v.getY();
 
-                    // Calcul de la nouvelle position (le modulo boucle la route à l'infini)
-                    int newPos = (p + currentSpeed) % length;
+                    // ⭐ LA CORRECTION EST ICI ⭐
+                    // On n'utilise plus 'p' mais 'v.getX()' pour être sûr de partir de la tête !
+                    int newHeadPos = (v.getX() + currentSpeed) % length;
 
-                    // Mise à jour des coordonnées à l'intérieur du véhicule
-                    v.setX(newPos);
-                    v.setY(l);
+                    // Mise à jour des coordonnées logiques du véhicule
+                    v.setX(newHeadPos);
 
-                    // On pose le véhicule sur la nouvelle grille
-                    newCells[l][newPos].setVehicule(v);
+                    // Écriture du véhicule sur TOUTE sa longueur
+                    for (int i = 0; i < v.getLength(); i++) {
+                        int idx = (newHeadPos - i + length) % length;
+                        newCells[targetLane][idx].setVehicule(v);
+                    }
+
+                    movedVehicles.add(v);
                 }
             }
         }

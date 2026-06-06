@@ -127,7 +127,9 @@ public class MainApp extends Application {
 
         // Groupe exclusif pour les outils de dessin
         ToggleGroup toolGroup = new ToggleGroup();
-        String[] tools = {"CAR", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT"};
+
+        // ⭐ NOUVEAU : Ajout de "TRUCK" et "BUS" dans le tableau d'outils ! ⭐
+        String[] tools = {"CAR", "TRUCK", "BUS", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT"};
 
         for (String tool : tools) {
             ToggleButton btn = new ToggleButton(tool);

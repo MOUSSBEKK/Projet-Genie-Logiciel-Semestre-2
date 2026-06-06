@@ -13,10 +13,19 @@ public class ChangingLaneRule implements Rules {
         // 1. Vérification des bordures
         if (leftLane >= grid.getCells().length) return;
 
-        // 2. La case juste à côté est-elle occupée ?
-        if (grid.getCells()[leftLane][pos].isObstacle()) return;
+        // 2. ⭐ NOUVEAU : La place juste à côté (sur TOUTE la longueur du véhicule) est-elle occupée ? ⭐
+        boolean sideIsClear = true;
+        for (int i = 0; i < v.getLength(); i++) {
+            int idx = pos - i;
+            if (idx < 0) break; // Ne pas vérifier en dehors de la grille (début de route)
+            if (grid.getCells()[leftLane][idx].isObstacle()) {
+                sideIsClear = false;
+                break;
+            }
+        }
+        if (!sideIsClear) return; // Si au moins une case latérale est bloquée, on annule.
 
-        // --- NOUVEAU RADAR ---
+        // --- RADAR AVANT ---
         int spaceAheadCurrent = getSpaceAhead(grid, lane, pos);
         Vehicle vehicleAhead = getVehicleAhead(grid, lane, pos, spaceAheadCurrent);
 
@@ -24,47 +33,54 @@ public class ChangingLaneRule implements Rules {
         if (wantsToChangeLane(v, spaceAheadCurrent, vehicleAhead)) {
 
             int spaceAheadLeft = getSpaceAhead(grid, leftLane, pos);
-            int spaceBehindLeft = getSpaceBehind(grid, leftLane, pos);
+
+            // ⭐ NOUVEAU : Calculer l'espace arrière depuis l'ARRIÈRE du véhicule (et non l'avant) ⭐
+            int rearPos = pos - v.getLength() + 1;
+            if (rearPos < 0) {
+                rearPos = (rearPos + grid.getLength()) % grid.getLength(); // Gestion sûre de la route circulaire
+            }
+            int spaceBehindLeft = getSpaceBehind(grid, leftLane, rearPos);
 
             // 4. Le changement est-il sûr ?
             if (rationalLaneChanging(v, spaceAheadLeft, spaceBehindLeft) ||
                     forceLaneChanging(v, spaceAheadLeft, spaceBehindLeft)) {
 
-                // --- ACTION : CHANGEMENT DE VOIE ---
-                grid.getCells()[leftLane][pos].setVehicule(v);
-                grid.getCells()[lane][pos].setVehicule(null);
-                v.setY(leftLane);
+                // --- ⭐ ACTION : CHANGEMENT DE VOIE SUR TOUTE LA LONGUEUR ⭐ ---
+                for (int i = 0; i < v.getLength(); i++) {
+                    int idx = pos - i;
+                    if (idx < 0) break;
+
+                    grid.getCells()[leftLane][idx].setVehicule(v); // Place le corps à gauche
+                    grid.getCells()[lane][idx].setVehicule(null);  // Efface le corps de l'ancienne voie
+                }
+
+                v.setY(leftLane); // Met à jour la coordonnée logique du véhicule
             }
         }
     }
 
-    // --- NOUVELLE LOGIQUE D'INTENTION STRICTE ---
+    // --- LOGIQUE D'INTENTION STRICTE (Inchangée) ---
     private boolean wantsToChangeLane(Vehicle v, int distanceToAhead, Vehicle vehicleAhead) {
-        // 1. Si je suis déjà à ma vitesse max, je n'ai aucune raison de dépasser.
         if (v.getSpeed() == v.getMaxSpeed()) {
             return false;
         }
 
-        // 2. Si je ne suis pas bloqué physiquement par la distance de sécurité, je reste.
         int safeAccelDist = v.getSpeed() + v.getAcceleration() + 1;
         if (distanceToAhead >= safeAccelDist) {
             return false;
         }
 
-        // 3. LA VRAIE CONDITION : Il DOIT y avoir quelqu'un devant qui me gêne.
         if (vehicleAhead != null) {
-            // Je veux dépasser si la personne devant roule moins vite que ma vitesse cible (max)
-            // OU si elle roule moins vite que ma vitesse actuelle (ce qui va m'obliger à freiner)
             return vehicleAhead.getSpeed() < v.getMaxSpeed() || vehicleAhead.getSpeed() < v.getSpeed();
         }
 
         if (distanceToAhead < safeAccelDist && vehicleAhead == null) {
-            return true; // C'est un mur ou de l'herbe, on veut l'esquiver !
+            return true;
         }
         return false;
     }
 
-    // --- RÈGLES DE SÉCURITÉ INCHANGÉES ---
+    // --- RÈGLES DE SÉCURITÉ (Inchangées) ---
     private boolean rationalLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
         int safeAccelDistFront = v.getSpeed() + v.getAcceleration() + 1;
         boolean isSafeAhead = spaceAhead >= safeAccelDistFront;
@@ -86,7 +102,7 @@ public class ChangingLaneRule implements Rules {
         return isSafeAhead && isForcedButNotDeadly;
     }
 
-    // --- OUTILS DE LECTURE (MIS À JOUR) ---
+    // --- OUTILS DE LECTURE (Inchangés) ---
     private int getSpaceAhead(Grid grid, int lane, int pos) {
         int length = grid.getLength();
         int distance = 1;
@@ -96,10 +112,8 @@ public class ChangingLaneRule implements Rules {
         return distance;
     }
 
-    // NOUVEAU : Récupère la référence du véhicule devant s'il y en a un
     private Vehicle getVehicleAhead(Grid grid, int lane, int pos, int distanceToAhead) {
         int length = grid.getLength();
-        // Si la distance est supérieure ou égale à la longueur de la piste, la voie est vide
         if (distanceToAhead >= length) {
             return null;
         }

@@ -29,10 +29,9 @@ public class TrafficSimulationController {
         this.cellSize = cellSize;
 
         initLoop();
-        initMouseInteraction(); // 1. We call the custom method here
+        initMouseInteraction();
     }
 
-    // --- THE CUSTOM METHOD WE CREATED FOR MOUSE CLICKS ---
     // --- LA MÉTHODE MISE À JOUR POUR LES CLICS SOURIS ---
     private void initMouseInteraction() {
         this.view.setOnMouseClicked(event -> {
@@ -43,18 +42,24 @@ public class TrafficSimulationController {
             // Check if the click is within the grid boundaries
             if (lane >= 0 && lane < grid.getCells().length && pos >= 0 && pos < grid.getLength()) {
 
-                // Appliquer l'outil sélectionné
+                // ⭐ NOUVEAU : Gestion du polymorphisme des véhicules ⭐
                 if ("CAR".equals(currentTool)) {
+                    // Attention: dans Grid, placeCar devra maintenant faire un "new Car(pos, lane, 0)"
                     grid.placeCar(lane, pos, 0);
-                } else if ("ERASE".equals(currentTool)) {
+                } else if ("TRUCK".equals(currentTool)) {
+                    // À implémenter dans Grid -> instancie un new Truck(pos, lane, 0)
+                    grid.placeTruck(lane, pos, 0);
+                } else if ("BUS".equals(currentTool)) {
+                    // À implémenter dans Grid -> instancie un new Bus(pos, lane, 0)
+                    grid.placeBus(lane, pos, 0);
+                }
+
+                // --- OUTILS DE DÉCOR ---
+                else if ("ERASE".equals(currentTool)) {
                     // LA GOMME ABSOLUE : Enlève la voiture ET remet de l'asphalte
                     grid.removeCar(lane, pos);
                     grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
-                }
-                // ... (Le reste des outils ne change pas)
-
-                // 2. NOUVEAU : Outils pour le décor (Bac à sable)
-                else if ("ROAD".equals(currentTool)) {
+                } else if ("ROAD".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
                 } else if ("GRASS".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.GRASS);

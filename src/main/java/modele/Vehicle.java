@@ -2,13 +2,14 @@ package modele;
 
 import java.io.Serializable;
 
-public class Vehicle implements Serializable {
+public abstract class Vehicle implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // --- ÉNUMÉRATIONS ---
     public enum Behavior { CALM, DISTRACTED, PANICKED, CRAZY }
     public enum VehicleState { GOOD_CONDITION, STOPPED }
-    public enum VehicleType { CAR, TRUCK, BUS }
+
+    // NOTE : L'énumération VehicleType a été supprimée (remplacée par l'héritage)
 
     // --- CONSTANTES PHYSIQUES ---
     // 1 case/seconde = 7.5 m/s = 27 km/h
@@ -18,8 +19,7 @@ public class Vehicle implements Serializable {
     private int x;
     private int y;
     private int speed;
-    // taille en nombre de cellules que le véhicule occupe (1 = véhicule standard)
-    private int length = 1;
+    private int length;
 
     // --- ATTRIBUTS AVANCÉS (Physique & Psychologie) ---
     private int maxSpeed;
@@ -27,30 +27,17 @@ public class Vehicle implements Serializable {
     private Behavior behavior;
     private VehicleState state;
 
-    // --- CONSTRUCTEUR ---
-    public Vehicle(int x, int y, int speed) {
+    // --- CONSTRUCTEUR PROTÉGÉ ---
+    // Seules les classes filles peuvent l'appeler via super()
+    protected Vehicle(int x, int y, int speed, int length, int maxSpeed, int acceleration) {
         this.x = x;
         this.y = y;
         this.speed = speed;
-
-        this.maxSpeed = 5; // Équivaut à 135 km/h (5 * 27)
-        this.acceleration = 1;
+        this.length = length;
+        this.maxSpeed = maxSpeed;
+        this.acceleration = acceleration;
         this.behavior = Behavior.CALM;
         this.state = (speed == 0) ? VehicleState.STOPPED : VehicleState.GOOD_CONDITION;
-    }
-
-    // nouveau constructeur permettant de définir le type (et donc la taille)
-    public Vehicle(int x, int y, int speed, VehicleType type) {
-        this(x, y, speed);
-        switch (type) {
-            case TRUCK:
-                this.length = 2; break;
-            case BUS:
-                this.length = 3; break;
-            case CAR:
-            default:
-                this.length = 1; break;
-        }
     }
 
     // --- GETTERS & SETTERS (Position et Vitesse) ---
@@ -70,7 +57,7 @@ public class Vehicle implements Serializable {
         }
     }
 
-    // ⭐ NOUVEAU : Méthodes de conversion pour l'affichage (km/h) ⭐
+    // --- CONVERSIONS POUR L'AFFICHAGE ---
     public int getSpeedKmh() {
         return speed * KMH_PER_SPEED_UNIT;
     }
@@ -93,7 +80,6 @@ public class Vehicle implements Serializable {
     public VehicleState getState() { return state; }
     public void setState(VehicleState state) { this.state = state; }
 
-    // --- Type & Taille ---
     public int getLength() { return length; }
     public void setLength(int length) { this.length = Math.max(1, length); }
 }

@@ -17,7 +17,6 @@ public class Grid implements Serializable {
         reset(); // On remplit la grille de cellules vides
     }
 
-
     public int getLength() {
         return length;
     }
@@ -34,32 +33,58 @@ public class Grid implements Serializable {
         this.cells = cells;
     }
 
+    // --- ⭐ NOUVELLES MÉTHODES DE PLACEMENT (Polymorphisme) ⭐ ---
 
     public void placeCar(int lane, int pos, int speed) {
-        // Vérification pour éviter de sortir de la route
-        if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
-
-            // 1. On crée le nouveau véhicule avec ses coordonnées et sa vitesse
-            Vehicle newVehicle = new Vehicle(pos, lane, speed);
-            // place vehicle occupying its length (default 1)
-            int L = newVehicle.getLength();
-            for (int i = 0; i < L; i++) {
-                int idx = pos - i;
-                if (idx < 0) break; // ne pas écrire en dehors
-                this.cells[lane][idx].setVehicule(newVehicle);
-            }
+        if (isValidPosition(lane, pos)) {
+            Car car = new Car(pos, lane, speed);
+            addVehicleToCells(car);
         }
     }
 
+    public void placeTruck(int lane, int pos, int speed) {
+        if (isValidPosition(lane, pos)) {
+            Truck truck = new Truck(pos, lane, speed);
+            addVehicleToCells(truck);
+        }
+    }
+
+    public void placeBus(int lane, int pos, int speed) {
+        if (isValidPosition(lane, pos)) {
+            Bus bus = new Bus(pos, lane, speed);
+            addVehicleToCells(bus);
+        }
+    }
+
+    // Méthode utilitaire interne pour centraliser la logique d'occupation des cases
+    private void addVehicleToCells(Vehicle newVehicle) {
+        int pos = newVehicle.getX();
+        int lane = newVehicle.getY();
+        int L = newVehicle.getLength();
+
+        for (int i = 0; i < L; i++) {
+            int idx = pos - i;
+            if (idx < 0) break; // Ne pas écrire en dehors de la grille (début de route)
+            this.cells[lane][idx].setVehicule(newVehicle);
+        }
+    }
+
+    // --- SUPPRESSION DE VÉHICULE ---
+
+    // J'ai gardé le nom "removeCar" pour que ça reste compatible avec votre Controller
     public void removeCar(int lane, int pos) {
-        if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
+        if (isValidPosition(lane, pos)) {
             Vehicle v = this.cells[lane][pos].getVehicule();
             if (v == null) return;
+
+            int vehiclePos = v.getX();
             int L = v.getLength();
+
             for (int i = 0; i < L; i++) {
-                int idx = pos - i;
+                int idx = vehiclePos - i;
                 if (idx < 0) break;
-                // only clear if it's the same vehicle reference
+                // On s'assure qu'on ne supprime que LA référence de CE véhicule
+                // (utile au cas où les cases se chevaucheraient suite à un bug)
                 if (this.cells[lane][idx].getVehicule() == v) {
                     this.cells[lane][idx].setVehicule(null);
                 }
@@ -67,6 +92,7 @@ public class Grid implements Serializable {
         }
     }
 
+    // --- UTILITAIRES ---
 
     public void reset() {
         for (int lane = 0; lane < laneCount; lane++) {
@@ -77,16 +103,8 @@ public class Grid implements Serializable {
         }
     }
 
-    // Permet de placer un véhicule d'un type particulier (CAR, TRUCK, BUS)
-    public void placeVehicle(int lane, int pos, int speed, Vehicle.VehicleType type) {
-        if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
-            Vehicle newVehicle = new Vehicle(pos, lane, speed, type);
-            int L = newVehicle.getLength();
-            for (int i = 0; i < L; i++) {
-                int idx = pos - i;
-                if (idx < 0) break;
-                this.cells[lane][idx].setVehicule(newVehicle);
-            }
-        }
+    // Petite méthode pour alléger les vérifications de coordonnées (if lane >= 0...)
+    private boolean isValidPosition(int lane, int pos) {
+        return lane >= 0 && lane < laneCount && pos >= 0 && pos < length;
     }
 }
