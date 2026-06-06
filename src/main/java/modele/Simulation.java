@@ -1,11 +1,22 @@
 package modele;
 
+import modele.statistics.SimulationObserver;
 import java.util.ArrayList;
 import java.util.List;
+
 
 public class Simulation {
     private final List<Rules> rules;
 
+    // currentTick and observers list for statistics
+    private int currentTick = 0;
+    private final List<SimulationObserver> observers = new ArrayList<>();
+
+    public void addObserver(SimulationObserver observer) {
+        this.observers.add(observer);
+    }
+
+    // set la proba de freinage sur fx
     public Simulation() {
         this.rules = new ArrayList<>();
         // L'ordre d'exécution des règles du modèle de Nagel-Schreckenberg étendu
@@ -21,6 +32,10 @@ public class Simulation {
                 break;
             }
         }
+    }
+
+    public int getCurrentTick() {
+        return this.currentTick;
     }
 
     public void update(Grid grid) {
@@ -127,5 +142,10 @@ public class Simulation {
 
         // ÉTAPE 4 : Remplacer l'ancienne route par la nouvelle
         grid.setCells(newCells);
+
+        this.currentTick++;
+        for (SimulationObserver observer : observers) {
+            observer.onTickCompleted(this.currentTick, grid);
+        }
     }
 }
