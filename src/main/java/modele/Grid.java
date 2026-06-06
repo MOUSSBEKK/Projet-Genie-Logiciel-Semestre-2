@@ -42,13 +42,13 @@ public class Grid implements Serializable {
             Vehicle newVehicle = new Vehicle(pos, lane, speed);
 
             // 2. On le place dans la cellule correspondante
-            this.cells[lane][pos].setVehicule(newVehicle);
+            this.cells[lane][pos].setVehicle(newVehicle);
         }
     }
 
     public void removeCar(int lane, int pos) {
         if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
-            this.cells[lane][pos].setVehicule(null);
+            this.cells[lane][pos].setVehicle(null);
         }
     }
 
@@ -66,7 +66,7 @@ public class Grid implements Serializable {
     public int distanceNextCar(Cell car){
         int a = (car.getX()+1) %this.length;
         int distance = 0;
-        while(this.cells[car.getY()][a].getVehicule() == null && a != car.getX()){
+        while(this.cells[car.getY()][a].getVehicle() == null && a != car.getX()){
             a++;
             if(a>=this.length){
                 a = 0;

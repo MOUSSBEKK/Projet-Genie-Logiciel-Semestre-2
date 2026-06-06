@@ -1,0 +1,70 @@
+package modele.rules;
+
+import modele.Cell;
+import modele.Grid;
+import modele.Vehicle;
+
+public class RabattementRule implements Rule {
+
+    @Override
+    public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
+        Cell cell = currentGrid.getCells()[y][x];
+        if (!cell.isVehicle()) return;
+
+        Vehicle v = cell.getVehicle();
+        int rightLane = y - 1;
+
+        // 1. Vérification des bordures (si on est déjà sur la voie tout à droite)
+        if (rightLane < 0) return;
+
+        // 2. Vérification de l'espace latéral dans la grille actuelle (monde figé)
+        if (!isSideClear(currentGrid, rightLane, x, v.getLength())) return;
+
+        // 3. Analyse du trafic sur la voie de droite
+        int spaceAheadRight = getSpaceAhead(currentGrid, rightLane, x);
+
+        // Calcul de l'espace arrière depuis l'arrière du véhicule
+        int rearPos = (x - v.getLength() + 1 + currentGrid.getLength()) % currentGrid.getLength();
+        int spaceBehindRight = getSpaceBehind(currentGrid, rightLane, rearPos);
+
+        // 4. Décision : On met à jour la cible (la MovementRule validera la collision)
+        if (rationalLaneChanging(v, spaceAheadRight, spaceBehindRight)) {
+            v.setY(rightLane);
+        }
+    }
+
+    private boolean isSideClear(Grid grid, int lane, int pos, int length) {
+        for (int i = 0; i < length; i++) {
+            int idx = (pos - i + grid.getLength()) % grid.getLength();
+            if (grid.getCells()[lane][idx].isObstacle()) return false;
+        }
+        return true;
+    }
+
+    private boolean rationalLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
+        int safeDistanceFront = v.getSpeed() + 1;
+        boolean isSafeAhead = spaceAhead >= safeDistanceFront;
+
+        int safeDistanceBack = Math.max(v.getSpeed(), 2);
+        boolean isSafeBehind = spaceBehind >= safeDistanceBack;
+
+        return isSafeAhead && isSafeBehind;
+    }
+
+    // --- OUTILS DE LECTURE ---
+    private int getSpaceAhead(Grid grid, int lane, int pos) {
+        int length = grid.getLength();
+        for (int d = 1; d <= length; d++) {
+            if (grid.getCells()[lane][(pos + d) % length].isObstacle()) return d - 1;
+        }
+        return length;
+    }
+
+    private int getSpaceBehind(Grid grid, int lane, int pos) {
+        int length = grid.getLength();
+        for (int d = 1; d <= length; d++) {
+            if (grid.getCells()[lane][(pos - d + length) % length].isObstacle()) return d - 1;
+        }
+        return length;
+    }
+}

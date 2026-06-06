@@ -23,8 +23,8 @@ public class StatisticsManager implements SimulationObserver {
 
         for (int l = 0; l < cells.length; l++) {
             for (int p = 0; p < cells[l].length; p++) {
-                if (cells[l][p].isVehicule()) {
-                    activeVehicles.add(cells[l][p].getVehicule());
+                if (cells[l][p].isVehicle()) {
+                    activeVehicles.add(cells[l][p].getVehicle());
                 }
             }
         }

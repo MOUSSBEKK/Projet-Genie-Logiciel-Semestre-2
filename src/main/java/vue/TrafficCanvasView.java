@@ -76,8 +76,8 @@ public class TrafficCanvasView extends Canvas {
             for (int pos = 0; pos < length; pos++) {
                 Cell cell = cells[lane][pos];
 
-                if (cell.isVehicule()) {
-                    Vehicle v = cell.getVehicule();
+                if (cell.isVehicle()) {
+                    Vehicle v = cell.getVehicle();
 
                     // On s'assure de ne dessiner chaque véhicule long qu'une seule fois !
                     if (drawnVehicles.contains(v)) continue;

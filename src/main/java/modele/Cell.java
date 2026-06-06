@@ -22,20 +22,20 @@ public class Cell implements Serializable {
     public CellType getType() { return type; }
     public void setType(CellType type) { this.type = type; }
 
-    public boolean isVehicule() {
+    public boolean isVehicle() {
         return this.vehiclePresent != null;
     }
 
     // NOUVEAU : Permet aux règles de traiter les murs/herbes comme des obstacles
     public boolean isObstacle() {
-        return this.isVehicule() || this.type == CellType.WALL || this.type == CellType.GRASS;
+        return this.isVehicle() || this.type == CellType.WALL || this.type == CellType.GRASS;
     }
     
-    public void setVehicule(Vehicle v) {
+    public void setVehicle(Vehicle v) {
         this.vehiclePresent = v;
     }
 
-    public Vehicle getVehicule() {
+    public Vehicle getVehicle() {
         return this.vehiclePresent;
     }
 
