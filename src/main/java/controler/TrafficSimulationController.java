@@ -65,13 +65,14 @@ public class TrafficSimulationController {
                 if ("CAR".equals(currentTool)) {
                     // Attention: dans Grid, placeCar devra maintenant faire un "new Car(pos, lane, 0)"
                     grid.placeCar(lane, pos, 0);
-                } else if ("TRUCK".equals(currentTool)) {
+                } /* TODO : Complete truck and bus
+                else if ("TRUCK".equals(currentTool)) {
                     // À implémenter dans Grid -> instancie un new Truck(pos, lane, 0)
                     grid.placeTruck(lane, pos, 0);
                 } else if ("BUS".equals(currentTool)) {
                     // À implémenter dans Grid -> instancie un new Bus(pos, lane, 0)
                     grid.placeBus(lane, pos, 0);
-                }
+                }*/
 
                 // --- OUTILS DE DÉCOR ---
                 else if ("ERASE".equals(currentTool)) {

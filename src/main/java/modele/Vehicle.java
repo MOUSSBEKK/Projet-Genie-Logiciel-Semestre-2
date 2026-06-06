@@ -17,6 +17,7 @@ public class Vehicle implements Serializable {
     private int x;
     private int y;
     private int speed;
+    private int length; // 1 for car, 2 for truck, 3 for bus
 
     // --- ATTRIBUTS AVANCÉS (Physique & Psychologie) ---
     private int maxSpeed;
@@ -24,11 +25,17 @@ public class Vehicle implements Serializable {
     private Behavior behavior;
     private VehicleState state;
 
+    public int getLength() {
+        return length;
+    }
+
     // --- CONSTRUCTEUR ---
+    // TODO: add constructors for truck and bus
     public Vehicle(int x, int y, int speed) {
         this.x = x;
         this.y = y;
         this.speed = speed;
+        this.length = 1;
 
         this.maxSpeed = 5; // Équivaut à 135 km/h (5 * 27)
         this.acceleration = 1;
