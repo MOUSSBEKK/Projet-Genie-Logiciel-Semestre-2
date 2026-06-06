@@ -7,16 +7,21 @@ import java.util.List;
 
 public class Simulation {
 
-    private final List<Rule> allRule = new ArrayList<>();
+    private final List<Rule> ruleList = new ArrayList<>();
     private RandomizationRule probaRandomisation = new RandomizationRule();
 
     public Simulation(){
-        allRule.add(new AccelerationRule());
-        allRule.add(new ChangingLaneRule());
-        allRule.add(new RabattementRule());
-        allRule.add(new DecelerationRule());
-        allRule.add(probaRandomisation);
-        allRule.add(new MovementRule());
+        // --- 1. RÈGLES DE GESTION DE GRILLE ---
+        ruleList.add(new ExitRule());
+        ruleList.add(new EntryRule());
+
+        // --- 2. RÈGLES DE TRAFIC ---
+        ruleList.add(new AccelerationRule());
+        ruleList.add(new ChangingLaneRule());
+        ruleList.add(new RabattementRule());
+        ruleList.add(new DecelerationRule());
+        ruleList.add(probaRandomisation);
+        ruleList.add(new MovementRule());
     }
 
     private int currentTick = 0;
@@ -31,51 +36,7 @@ public class Simulation {
         int lanes = grid.getCells().length;
         Cell[][] oldCells = grid.getCells();
 
-        // --- 1. GESTION DES ENTRÉES ET SORTIES (Sur l'ancienne grille) ---
-        //TODO: nouvelles règles pour entrée sorties
-        for (int l = 0; l < lanes; l++) {
-            for (int p = 0; p < length; p++) {
-                Cell c = oldCells[l][p];
-
-                // Sortie : On libère toutes les cases occupées par ce véhicule
-                if (c.getType() == CellType.EXIT && c.isVehicle()) {
-                    Vehicle v = c.getVehicle();
-                    int rearPos = v.getX();
-                    for (int i = 0; i < v.getLength(); i++) {
-                        int idx = rearPos - i;
-                        if (idx >= 0 && oldCells[l][idx].getVehicle() == v) {
-                            oldCells[l][idx].setVehicle(null);
-                        }
-                    }
-                }
-
-                // Entrée : Apparition aléatoire pondérée
-                if (c.getType() == CellType.ENTRY && !c.isVehicle()) {
-                    if (Math.random() < 0.05) { // 5% de chance d'apparition
-                        double typeRand = Math.random();
-                        Vehicle newV = new Vehicle(p, l, 1);;
-                        /*TODO: vehicle types
-                        if (typeRand < 0.70) {
-                            newV = new Car(p, l, 1);
-                        }
-                        else if (typeRand < 0.85) {
-                            newV = new Truck(p, l, 1);
-                        } else {
-                            newV = new Bus(p, l, 1);
-                        }*/
-
-                        for (int i = 0; i < newV.getLength(); i++) {
-                            int idx = p - i;
-                            if (idx >= 0) {
-                                oldCells[l][idx].setVehicle(newV);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // --- 2. CRÉATION DE LA GRILLE DU FUTUR ---
+        // --- 1. nextGrid Creation ---
         Grid nextGrid = new Grid(length, lanes);
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
@@ -85,25 +46,19 @@ public class Simulation {
             }
         }
 
-        // --- 3. APPLICATION DES RÈGLES ---
-        // Plus besoin de "processedVehicles". La boucle parcourt l'ancienne grille.
+        // --- 2. Rules application ---
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
-                Cell cell = oldCells[l][p];
-
-                if (cell.isVehicle()) {
-                    // On applique toutes les règles à la suite pour cette case
-                    for (Rule rule : allRule) {
-                        rule.apply(grid, nextGrid, p, l);
-                    }
+                for (Rule rule : ruleList) {
+                    rule.apply(grid, nextGrid, p, l);
                 }
             }
         }
 
-        // --- 4. LE FUTUR DEVIENT LE PRÉSENT ---
+        // --- 3. Updating cells ---
         grid.setCells(nextGrid.getCells());
 
-        // --- 5. STATISTIQUES ---
+        // --- 4. Statistics ---
         this.currentTick++;
         for (SimulationObserver observer : observers) {
             observer.onTickCompleted(this.currentTick, grid);
