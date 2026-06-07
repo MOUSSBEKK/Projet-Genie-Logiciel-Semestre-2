@@ -4,7 +4,6 @@ import java.io.Serializable;
 
 public class Grid implements Serializable {
     private static final long serialVersionUID = 1L;
-
     private int length;       // Longueur de la route
     private int laneCount;    // Nombre de voies
     private Cell[][] cells;   // La matrice (Automate cellulaire)
@@ -36,24 +35,60 @@ public class Grid implements Serializable {
 
 
     public void placeCar(int lane, int pos, int speed) {
-        // Vérification pour éviter de sortir de la route
-        if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
+        if (isValidPosition(lane, pos)) {
+            Car car = new Car(pos, lane, speed);
+            addVehicleToCells(car);
+        }
+    }
 
-            // 1. On crée le nouveau véhicule avec ses coordonnées et sa vitesse
-            Vehicle newVehicle = new Vehicle(pos, lane, speed);
+    public void placeTruck(int lane, int pos, int speed) {
+        if (isValidPosition(lane, pos)) {
+            Truck truck = new Truck(pos, lane, speed);
+            addVehicleToCells(truck);
+        }
+    }
 
-            // 2. On le place dans la cellule correspondante
-            this.cells[lane][pos].setVehicule(newVehicle);
+    public void placeBus(int lane, int pos, int speed) {
+        if (isValidPosition(lane, pos)) {
+            Bus bus = new Bus(pos, lane, speed);
+            addVehicleToCells(bus);
+        }
+    }
+
+    // Méthode utilitaire interne pour centraliser la logique d'occupation des cases
+    private void addVehicleToCells(Vehicle newVehicle) {
+        int pos = newVehicle.getX();
+        int lane = newVehicle.getY();
+        int L = newVehicle.getLength();
+
+        for (int i = 0; i < L; i++) {
+            int idx = pos - i;
+            if (idx < 0) break; // Ne pas écrire en dehors de la grille (début de route)
+            this.cells[lane][idx].setVehicle(newVehicle);
         }
     }
 
     public void removeCar(int lane, int pos) {
-        if (lane >= 0 && lane < laneCount && pos >= 0 && pos < length) {
-            this.cells[lane][pos].setVehicule(null);
+        if (isValidPosition(lane, pos)) {
+            Vehicle v = this.cells[lane][pos].getVehicle();
+            if (v == null) return;
+
+            int vehiclePos = v.getX();
+            int L = v.getLength();
+
+            for (int i = 0; i < L; i++) {
+                int idx = vehiclePos - i;
+                if (idx < 0) break;
+                // On s'assure qu'on ne supprime que LA référence de CE véhicule
+                // (utile au cas où les cases se chevaucheraient suite à un bug)
+                if (this.cells[lane][idx].getVehicle() == v) {
+                    this.cells[lane][idx].setVehicle(null);
+                }
+            }
         }
     }
 
-
+    // --- UTILITAIRES ---
     public void reset() {
         for (int lane = 0; lane < laneCount; lane++) {
             for (int pos = 0; pos < length; pos++) {
@@ -61,5 +96,10 @@ public class Grid implements Serializable {
                 this.cells[lane][pos] = new Cell(pos, lane);
             }
         }
+    }
+
+    // Petite méthode pour alléger les vérifications de coordonnées (if lane >= 0...)
+    private boolean isValidPosition(int lane, int pos) {
+        return lane >= 0 && lane < laneCount && pos >= 0 && pos < length;
     }
 }

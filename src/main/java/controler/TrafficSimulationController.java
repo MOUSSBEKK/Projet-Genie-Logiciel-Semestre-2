@@ -1,9 +1,15 @@
 package controler;
 
 import javafx.animation.AnimationTimer;
+
 import modele.Grid;
 import modele.Simulation;
+import modele.statistics.AverageSpeedMetric;
+import modele.statistics.DensityMetric;
+import modele.statistics.StatisticsManager;
+
 import vue.TrafficCanvasView;
+import vue.TrafficStatsView;
 
 public class TrafficSimulationController {
     private final Simulation simulation;
@@ -13,6 +19,9 @@ public class TrafficSimulationController {
     private long lastUpdate = 0;
 
     private boolean isPaused = false;
+
+    private final StatisticsManager statsManager;
+    private TrafficStatsView statsView;
 
     // --- NEW ATTRIBUTES FOR THE EDITOR ---
     private final double cellSize;
@@ -28,11 +37,20 @@ public class TrafficSimulationController {
         this.view = view;
         this.cellSize = cellSize;
 
+        this.statsManager = new StatisticsManager();
+
+        // Register all desired metrics
+        this.statsManager.registerMetric(new AverageSpeedMetric());
+        this.statsManager.registerMetric(new DensityMetric());
+
+        this.simulation.addObserver(this.statsManager);
+
+        this.statsView = new TrafficStatsView(this.statsManager);
+
         initLoop();
-        initMouseInteraction(); // 1. We call the custom method here
+        initMouseInteraction();
     }
 
-    // --- THE CUSTOM METHOD WE CREATED FOR MOUSE CLICKS ---
     // --- LA MÉTHODE MISE À JOUR POUR LES CLICS SOURIS ---
     private void initMouseInteraction() {
         this.view.setOnMouseClicked(event -> {
@@ -43,18 +61,24 @@ public class TrafficSimulationController {
             // Check if the click is within the grid boundaries
             if (lane >= 0 && lane < grid.getCells().length && pos >= 0 && pos < grid.getLength()) {
 
-                // Appliquer l'outil sélectionné
+                // ⭐ NOUVEAU : Gestion du polymorphisme des véhicules ⭐
                 if ("CAR".equals(currentTool)) {
+                    // Attention: dans Grid, placeCar devra maintenant faire un "new Car(pos, lane, 0)"
                     grid.placeCar(lane, pos, 0);
-                } else if ("ERASE".equals(currentTool)) {
+                }  else if ("TRUCK".equals(currentTool)) {
+                    // À implémenter dans Grid -> instancie un new Truck(pos, lane, 0)
+                    grid.placeTruck(lane, pos, 0);
+                } else if ("BUS".equals(currentTool)) {
+                    // À implémenter dans Grid -> instancie un new Bus(pos, lane, 0)
+                    grid.placeBus(lane, pos, 0);
+                }
+
+                // --- OUTILS DE DÉCOR ---
+                else if ("ERASE".equals(currentTool)) {
                     // LA GOMME ABSOLUE : Enlève la voiture ET remet de l'asphalte
                     grid.removeCar(lane, pos);
                     grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
-                }
-                // ... (Le reste des outils ne change pas)
-
-                // 2. NOUVEAU : Outils pour le décor (Bac à sable)
-                else if ("ROAD".equals(currentTool)) {
+                } else if ("ROAD".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
                 } else if ("GRASS".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.GRASS);
@@ -91,6 +115,8 @@ public class TrafficSimulationController {
                 if (!isPaused) {
                     if (now - lastUpdate >= updateIntervalNanos) {
                         simulation.update(grid);
+                        // update graphics
+                        statsView.updateRealTime(simulation.getCurrentTick(), statsManager);
                         lastUpdate = now;
                     }
 
@@ -121,7 +147,16 @@ public class TrafficSimulationController {
     public void step() {
         if (isPaused) {
             simulation.update(grid);
+            statsView.updateRealTime(simulation.getCurrentTick(), statsManager);
             view.render(grid, 1.0);
         }
+    }
+
+    public TrafficStatsView getStatsView() {
+        return statsView;
+    }
+
+    public StatisticsManager getStatsManager() {
+        return statsManager;
     }
 }

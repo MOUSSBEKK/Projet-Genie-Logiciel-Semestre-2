@@ -1,5 +1,6 @@
 package vue;
 
+import controler.TrafficSimulationController;
 import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -12,10 +13,9 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import modele.CellType;
 import modele.Grid;
 import modele.Simulation;
-import controler.TrafficSimulationController;
-import modele.CellType;
 
 public class MainApp extends Application {
 
@@ -64,7 +64,7 @@ public class MainApp extends Application {
         // 120 * 16 = 1920 pixels de large, idéal pour occuper un écran complet sans dézoomer.
         int length = 120;
         int lanes = 7;
-        double cellSize = 16.0;
+        double cellSize = 12.0;
 
         Grid grid = new Grid(length, lanes);
 
@@ -120,6 +120,11 @@ public class MainApp extends Application {
         root.setStyle("-fx-background-color: #34495E;");
         root.setCenter(view);
 
+        // AJOUT DE LA VUE STATISTIQUE
+        root.setRight(controller.getStatsView());
+        //Gestion de la largeur de la vue statistique
+        controller.getStatsView().setPrefWidth(400);
+
         // Barre d'outils inférieure (Contrôles et Pinceaux)
         HBox toolbar = new HBox(12);
         toolbar.setAlignment(Pos.CENTER);
@@ -127,7 +132,9 @@ public class MainApp extends Application {
 
         // Groupe exclusif pour les outils de dessin
         ToggleGroup toolGroup = new ToggleGroup();
-        String[] tools = {"CAR", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT"};
+
+        // ⭐ NOUVEAU : Ajout de "TRUCK" et "BUS" dans le tableau d'outils ! ⭐
+        String[] tools = {"CAR", "TRUCK", "BUS", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT"};
 
         for (String tool : tools) {
             ToggleButton btn = new ToggleButton(tool);
