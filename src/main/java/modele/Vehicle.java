@@ -2,7 +2,7 @@ package modele;
 
 import java.io.Serializable;
 
-public class Vehicle implements Serializable {
+public abstract class Vehicle implements Serializable {
     private static final long serialVersionUID = 1L;
 
     // --- ÉNUMÉRATIONS ---
@@ -24,24 +24,22 @@ public class Vehicle implements Serializable {
     private int acceleration;
     private Behavior behavior;
     private VehicleState state;
+    // flag for exits
+    private boolean exited = false;
 
-    public int getLength() {
-        return length;
-    }
-
-    // --- CONSTRUCTEUR ---
-    // TODO: add constructors for truck and bus
-    public Vehicle(int x, int y, int speed) {
+    // --- CONSTRUCTEUR PROTÉGÉ ---
+    // Seules les classes filles peuvent l'appeler via super()
+    protected Vehicle(int x, int y, int speed, int length, int maxSpeed, int acceleration) {
         this.x = x;
         this.y = y;
         this.speed = speed;
-        this.length = 1;
-
-        this.maxSpeed = 5; // Équivaut à 135 km/h (5 * 27)
-        this.acceleration = 1;
+        this.length = length;
+        this.maxSpeed = maxSpeed;
+        this.acceleration = acceleration;
         this.behavior = Behavior.CALM;
         this.state = (speed == 0) ? VehicleState.STOPPED : VehicleState.GOOD_CONDITION;
     }
+
 
     // --- GETTERS & SETTERS (Position et Vitesse) ---
     public int getX() { return x; }
@@ -59,6 +57,8 @@ public class Vehicle implements Serializable {
             this.state = VehicleState.GOOD_CONDITION;
         }
     }
+    public boolean isExited() { return exited; }
+    public void setExited(boolean exited) { this.exited = exited; }
 
     // ⭐ NOUVEAU : Méthodes de conversion pour l'affichage (km/h) ⭐
     public int getSpeedKmh() {
@@ -82,4 +82,8 @@ public class Vehicle implements Serializable {
 
     public VehicleState getState() { return state; }
     public void setState(VehicleState state) { this.state = state; }
+
+    public int getLength() {
+        return length;
+    }
 }

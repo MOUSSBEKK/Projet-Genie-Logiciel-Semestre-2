@@ -6,6 +6,9 @@ import javafx.scene.paint.Color;
 import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
+import modele.Car;
+import modele.Bus;
+import modele.Truck;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -128,7 +131,6 @@ public class TrafficCanvasView extends Canvas {
                         gc.fillOval(x + pixelWidth - 5, y + cellSize - 6, 3, 3);
 
                         // --- ⭐ DÉTAILS VISUELS PAR TYPE (Polymorphisme) ⭐ ---
-                        /* TODO: Truck and bus
                         if (v instanceof Truck) {
                             // On dessine la cassure entre la cabine et la remorque du camion
                             gc.setFill(Color.web("#2C3E50", 0.6));
@@ -139,7 +141,6 @@ public class TrafficCanvasView extends Canvas {
                             gc.setFill(Color.web("#34495E", 0.7));
                             gc.fillRect(x + 12, y + 4, pixelWidth - 28, cellSize - 8);
                         }
-                        */
                     }
                 }
             }

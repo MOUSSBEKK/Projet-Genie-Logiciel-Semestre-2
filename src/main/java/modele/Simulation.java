@@ -16,9 +16,9 @@ public class Simulation {
         ruleList.add(new EntryRule());
 
         // --- 2. RÈGLES DE TRAFIC ---
-        ruleList.add(new AccelerationRule());
         ruleList.add(new ChangingLaneRule());
         ruleList.add(new RabattementRule());
+        ruleList.add(new AccelerationRule());
         ruleList.add(new DecelerationRule());
         ruleList.add(probaRandomisation);
         ruleList.add(new MovementRule());

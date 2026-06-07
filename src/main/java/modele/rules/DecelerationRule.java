@@ -15,7 +15,14 @@ public class DecelerationRule implements Rule {
         Vehicle v = cell.getVehicle();
         if (v == null) return;
 
-        // La règle utilise simplement la vitesse actuelle (qui vient peut-être de l'AccelerationRule)
+        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
+        // C'est ICI qu'on empêche le camion de voir sa propre tête comme un obstacle.
+        // On ne déclenche le radar de freinage que si on se trouve sur la case "avant".
+        if (v.getX() != x) return;
+
+        int targetLane = v.getY();
+
+        // La règle utilise la vitesse actuelle (qui a pu être modifiée par l'AccelerationRule juste avant)
         int currentSpeed = v.getSpeed();
 
         int acceleration = v.getAcceleration();
@@ -26,8 +33,8 @@ public class DecelerationRule implements Rule {
         int length = currentGrid.getLength();
         int distanceToAhead = 1;
 
-        // On observe l'espace disponible UNIQUEMENT dans la currentGrid
-        while (distanceToAhead <= L_sa && !currentGrid.getCells()[y][(x + distanceToAhead) % length].isObstacle()) {
+        // On observe l'espace disponible UNIQUEMENT dans la currentGrid depuis la tête (x)
+        while (distanceToAhead <= L_sa && !currentGrid.getCells()[targetLane][(x + distanceToAhead) % length].isObstacle()) {
             distanceToAhead++;
         }
 

@@ -12,6 +12,11 @@ public class RabattementRule implements Rule {
         if (!cell.isVehicle()) return;
 
         Vehicle v = cell.getVehicle();
+
+        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
+        // On ne déclenche l'évaluation que si la boucle se trouve sur l'avant du véhicule.
+        if (v.getX() != x) return;
+
         int rightLane = y - 1;
 
         // 1. Vérification des bordures (si on est déjà sur la voie tout à droite)

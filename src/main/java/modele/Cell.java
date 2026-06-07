@@ -40,12 +40,18 @@ public class Cell implements Serializable {
     }
 
 
-    public int getMaxSpeed() { return this.maxSpeed; }
-
-    public void setMaxSpeed(int newSpeed) {
-        this.maxSpeed = newSpeed;
+    public int getMaxSpeed() {
+        if (this.vehiclePresent != null) {
+            return this.vehiclePresent.getSpeed();
+        }
+        return 0;
     }
 
+    public void setMaxSpeed(int speed) {
+        if (this.vehiclePresent != null) {
+            this.vehiclePresent.setSpeed(speed);
+        }
+    }
 
     public int getX() { return x; }
     public int getY() { return y; }

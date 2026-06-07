@@ -20,7 +20,12 @@ public class RandomizationRule implements Rule {
         Vehicle v = cell.getVehicle();
         if (v == null) return;
 
-        // On prend la vitesse telle qu'elle a été calculée par Accel/Decel
+        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
+        // On ne teste la probabilité de ralentissement aléatoire qu'une seule fois par tick,
+        // exclusivement lorsque la boucle se trouve sur la case avant (la tête).
+        if (v.getX() != x || v.getY() != y) return;
+
+        // On prend la vitesse telle qu'elle a été calculée par Accel/Decel juste avant
         int currentSpeed = v.getSpeed();
 
         int acceleration = v.getAcceleration();
@@ -29,7 +34,7 @@ public class RandomizationRule implements Rule {
         int length = currentGrid.getLength();
         int distanceToAhead = 1;
 
-        // On recalcule la distance en observant strictement currentGrid
+        // On recalcule la distance en observant strictement currentGrid depuis la tête (x)
         while (distanceToAhead <= L_sa && !currentGrid.getCells()[y][(x + distanceToAhead) % length].isObstacle()) {
             distanceToAhead++;
         }
@@ -37,10 +42,10 @@ public class RandomizationRule implements Rule {
         // --- RALENTISSEMENT ALÉATOIRE ---
         double probaActuelle = (v.getBehavior() == Vehicle.Behavior.CRAZY) ? 0.50 : probaFreinage;
 
-        // Dans ta logique, le ralentissement aléatoire ne s'applique que si la voie est libre
+        // Le ralentissement aléatoire ne s'applique que si la voie est libre devant la tête
         if (distanceToAhead >= L_sa) {
             if (Math.random() < probaActuelle) {
-                // On ralentit à partir de la vitesse finale actuelle
+                // On ralentit à partir de la vitesse finale actuelle de l'objet
                 v.setSpeed(Math.max(v.getSpeed() - acceleration, 0));
             }
         }

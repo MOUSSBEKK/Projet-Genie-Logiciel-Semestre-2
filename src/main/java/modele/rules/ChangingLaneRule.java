@@ -12,12 +12,19 @@ public class ChangingLaneRule implements Rule {
         if (!cell.isVehicle()) return;
 
         Vehicle v = cell.getVehicle();
+
+        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
+        // Si la case actuelle n'est pas la "tête" du véhicule, on ignore.
+        // Cela empêche le véhicule d'évaluer un dépassement plusieurs fois par tour !
+        if (v.getX() != x) return;
+
         int targetLane = y + 1; // On tente de monter d'une voie
 
         // 1. Vérification des bordures
         if (targetLane >= currentGrid.getCells().length) return;
 
         // 2. Vérification que la zone latérale est libre dans la grille actuelle
+        // (Ta méthode gérait déjà parfaitement toute la longueur !)
         if (!isSideClear(currentGrid, targetLane, x, v.getLength())) return;
 
         // 3. Analyse du trafic
@@ -26,6 +33,8 @@ public class ChangingLaneRule implements Rule {
 
         if (wantsToChangeLane(v, spaceAheadCurrent, vehicleAhead)) {
             int spaceAheadLeft = getSpaceAhead(currentGrid, targetLane, x);
+
+            // Le calcul depuis l'arrière du véhicule est correct
             int rearPos = (x - v.getLength() + 1 + currentGrid.getLength()) % currentGrid.getLength();
             int spaceBehindLeft = getSpaceBehind(currentGrid, targetLane, rearPos);
 
@@ -49,15 +58,13 @@ public class ChangingLaneRule implements Rule {
     // --- LOGIQUE D'INTENTION ---
     private boolean wantsToChangeLane(Vehicle v, int distanceToAhead, Vehicle vehicleAhead) {
         // 1. Si on est bloqué par un obstacle (véhicule devant), on veut dépasser !
-        // On définit une "distance de freinage" critique
         int criticalDist = v.getSpeed() + 1;
 
-        // Si la distance est inférieure à notre vitesse actuelle, on est en danger/bloqué
         if (distanceToAhead <= criticalDist) {
             return true;
         }
 
-        // 2. Si on est libre, on ne change que si on peut aller plus vite (ton ancienne logique)
+        // 2. Si on est libre, on ne change que si on peut aller plus vite
         if (vehicleAhead != null && vehicleAhead.getSpeed() < v.getSpeed()) {
             return true;
         }
