@@ -4,13 +4,32 @@ import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
 
+/**
+ * Règle de randomisation (ralentissement aléatoire) inhérente au modèle de Nagel-Schreckenberg.
+ * Modélise l'imperfection du comportement humain, causant des ralentissements spontanés
+ * sans raison physique (création d'ondes de choc ou "bouchons fantômes").
+ */
 public class RandomizationRule implements Rule {
     private double probaFreinage = 0.2;
 
+    /**
+     * Ajuste la probabilité de base d'un freinage aléatoire.
+     * @param proba La nouvelle probabilité (entre 0.0 et 1.0).
+     */
     public void setProbaFreinage(double proba) {
         this.probaFreinage = proba;
     }
 
+    /**
+     * Applique la rège de randomisation.
+     * Si le véhicule est en situation dégagée mais qu'il tire une valeur sous `probaFreinage`,
+     * sa vitesse est arbitrairement diminuée. La probabilité peut varier selon le `Behavior`.
+     *
+     * @param currentGrid La grille actuelle.
+     * @param nextGrid    Non modifiée.
+     * @param x           Position x observée de la grille.
+     * @param y           Voie y observée.
+     */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         // y = lane, x = pos

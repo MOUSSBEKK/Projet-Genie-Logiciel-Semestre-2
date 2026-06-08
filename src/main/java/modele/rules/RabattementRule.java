@@ -4,8 +4,23 @@ import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
 
+/**
+ * Règle gérant le rabattement des véhicules vers les voies de droite (voies lentes).
+ * Conformément au code de la route (dans beaucoup de pays), si la voie de droite est libre
+ * et qu'il n'y a pas de danger (véhicule arrivant vite par l'arrière), le véhicule se rabat.
+ */
 public class RabattementRule implements Rule {
 
+    /**
+     * Applique la logique de rabattement.
+     * Si la voie à droite de la voie actuelle est accessible et sécurisée
+     * (espace suffisant devant et derrière), le véhicule y est affecté.
+     *
+     * @param currentGrid La grille actuelle de simulation.
+     * @param nextGrid    Non modifiée ici.
+     * @param x           Position longitudinale courante.
+     * @param y           Index de la voie courante.
+     */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         Cell cell = currentGrid.getCells()[y][x];

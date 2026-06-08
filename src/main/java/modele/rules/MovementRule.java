@@ -4,7 +4,24 @@ import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
 
+/**
+ * Règle gérant le déplacement effectif des véhicules sur la grille.
+ * Construit l'état futur en plaçant le véhicule (avec toute sa longueur)
+ * sur sa nouvelle case. S'occupe de valider l'absence de collisions
+ * et gère les annulations de changement de voie au cas où la voie cible s'avère occupée dans le futur.
+ */
 public class MovementRule implements Rule {
+    
+    /**
+     * Applique la rège de mouvement final.
+     * Enregistre la nouvelle position calculée du véhicule dans la grille physique de futur (nextGrid)
+     * tout en vérifiant que le placement est possible pour toute la longueur du véhicule.
+     *
+     * @param currentGrid La grille actuelle de simulation.
+     * @param nextGrid    La grille du prochain état, sur laquelle les véhicules sont concrètement déplacés.
+     * @param x           Position longitudinale courante.
+     * @param y           Voie courante.
+     */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         Cell currentCell = currentGrid.getCells()[y][x];

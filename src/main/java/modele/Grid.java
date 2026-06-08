@@ -2,12 +2,24 @@ package modele;
 
 import java.io.Serializable;
 
+/**
+ * Représente la grille complète de la simulation (automate cellulaire).
+ * Gère une matrice bidimensionnelle de cellules (longueur x nombre de voies)
+ * et s'occupe de l'ajout/suppression des différents types de véhicules.
+ */
 public class Grid implements Serializable {
     private static final long serialVersionUID = 1L;
     private int length;       // Longueur de la route
     private int laneCount;    // Nombre de voies
     private Cell[][] cells;   // La matrice (Automate cellulaire)
 
+    /**
+     * Initialise une nouvelle grille avec une longueur et un nombre de voies donnés.
+     * La grille est remplie de cellules vides par défaut.
+     *
+     * @param length La longueur de la route en nombre de cellules.
+     * @param laneCount Le nombre de voies (index vertical).
+     */
     public Grid(int length, int laneCount) {
         this.length = length;
         this.laneCount = laneCount;

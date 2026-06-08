@@ -11,6 +11,12 @@ import modele.statistics.StatisticsManager;
 import vue.TrafficCanvasView;
 import vue.TrafficStatsView;
 
+/**
+ * Contrôleur principal de l'application de simulation de trafic.
+ * Fait le lien entre le Modèle (Simulation, Grid) et la Vue (TrafficCanvasView, TrafficStatsView).
+ * Il gère la boucle de jeu (AnimationTimer JavaFX), l'état du jeu (Pause/Resume)
+ * et les interactions utilisateur via la souris (Éditeur de carte/véhicules).
+ */
 public class TrafficSimulationController {
     private final Simulation simulation;
     private final Grid grid;
@@ -27,10 +33,19 @@ public class TrafficSimulationController {
     private final double cellSize;
     private String currentTool = "CAR"; // Default tool
 
-    // Logical interval: 200 ms
+    // Logical interval: 200 ms (5 frames par seconde pour la mise à jour logique)
     private final double updateIntervalNanos = 200_000_000;
 
     // --- CONSTRUCTOR ---
+    /**
+     * Initialise le contrôleur, connecte le modèle et les vues, et configure la boucle de jeu.
+     * Configure également le gestionnaire de statistiques avec ses différentes métriques.
+     *
+     * @param simulation Instance de la logique de simulation métier.
+     * @param grid       Données de configuration de la carte (véhicules, décor).
+     * @param view       Le canevas JavaFX pour le rendu graphique de la grille.
+     * @param cellSize   La taille visuelle d'une cellule en pixels.
+     */
     public TrafficSimulationController(Simulation simulation, Grid grid, TrafficCanvasView view, double cellSize) {
         this.simulation = simulation;
         this.grid = grid;
@@ -51,7 +66,11 @@ public class TrafficSimulationController {
         initMouseInteraction();
     }
 
-    // --- LA MÉTHODE MISE À JOUR POUR LES CLICS SOURIS ---
+    /**
+     * Configure l'écouteur d'événements de clics de souris sur le canevas.
+     * Convertit les pixels cliqués en coordonnées de grille et y applique l'outil sélectionné
+     * par l'utilisateur (Placement de voiture, camion, bus, murs, etc.).
+     */
     private void initMouseInteraction() {
         this.view.setOnMouseClicked(event -> {
             // Convert pixels to grid coordinates

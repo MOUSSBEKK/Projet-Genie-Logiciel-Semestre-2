@@ -4,8 +4,23 @@ import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
 
+/**
+ * Règle gérant la phase d'accélération du modèle de Nagel-Schreckenberg.
+ * Si un véhicule a suffisamment d'espace libre devant lui, il augmente sa vitesse
+ * jusqu'à atteindre sa vitesse maximale.
+ */
 public class AccelerationRule implements Rule {
 
+    /**
+     * Tente d'accélérer le véhicule présent à la position donnée si la voie est dégagée.
+     * Cette méthode vérifie d'abord que nous traitons bien l'avant du véhicule
+     * (pour les véhicules multi-cases comme les camions ou bus).
+     *
+     * @param currentGrid La grille actuelle de simulation.
+     * @param nextGrid    La grille du prochain état de simulation (non modifiée ici, l'accélération s'applique sur l'objet véhicule lui-même).
+     * @param x           Position longitudinale sur la voie.
+     * @param y           Index de la voie.
+     */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         Cell cell = currentGrid.getCells()[y][x];

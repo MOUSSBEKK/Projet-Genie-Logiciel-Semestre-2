@@ -2,15 +2,28 @@ package modele;
 
 import java.io.Serializable;
 
+/**
+ * Représente une cellule individuelle au sein de la grille de simulation.
+ * Une cellule possède des coordonnées (x,y), peut contenir un véhicule,
+ * et est d'un certain type (ex: route, mur, herbe).
+ */
 public class Cell implements Serializable {
     private static final long serialVersionUID = 1L;
     private int x;
     private int y;
     private Vehicle vehiclePresent;
     private int maxSpeed;
-    //  Type de la cellule
+    // Type de la cellule
     private CellType type;
 
+    /**
+     * Crée une nouvelle cellule aux coordonnées données.
+     * Par défaut, la cellule est vide, sa vitesse maximale par défaut est 5,
+     * et son type est {@link CellType#ROAD}.
+     *
+     * @param x La coordonnée longitudinale (position sur la voie).
+     * @param y La coordonnée latérale (numéro de voie).
+     */
     public Cell(int x, int y) {
         this.x = x;
         this.y = y;
@@ -19,27 +32,52 @@ public class Cell implements Serializable {
         this.type = CellType.ROAD; // Route par défaut pour ne pas casser l'existant
     }
 
+    /**
+     * @return Le type de la cellule (route, herbe, etc.).
+     */
     public CellType getType() { return type; }
+
+    /**
+     * Modifie le type de la cellule.
+     * @param type Le nouveau type de la cellule.
+     */
     public void setType(CellType type) { this.type = type; }
 
+    /**
+     * Indique si un véhicule est actuellement présent sur cette cellule.
+     * @return true si un véhicule est présent, false sinon.
+     */
     public boolean isVehicle() {
         return this.vehiclePresent != null;
     }
 
-    // NOUVEAU : Permet aux règles de traiter les murs/herbes comme des obstacles
+    /**
+     * Permet aux règles de traiter les murs/herbes ou un véhicule existant comme un obstacle.
+     * @return true si la cellule est occupée par un véhicule ou si c'est un mur/herbe, false sinon.
+     */
     public boolean isObstacle() {
         return this.isVehicle() || this.type == CellType.WALL || this.type == CellType.GRASS;
     }
     
+    /**
+     * Place un véhicule sur cette cellule.
+     * @param v Le véhicule à placer.
+     */
     public void setVehicle(Vehicle v) {
         this.vehiclePresent = v;
     }
 
+    /**
+     * @return Le véhicule actuellement présent sur la cellule, ou null si elle est vide.
+     */
     public Vehicle getVehicle() {
         return this.vehiclePresent;
     }
 
-
+    /**
+     * Retourne la vitesse du véhicule présent sur la cellule.
+     * @return La vitesse du véhicule, ou 0 si aucun véhicule n'est présent.
+     */
     public int getMaxSpeed() {
         if (this.vehiclePresent != null) {
             return this.vehiclePresent.getSpeed();

@@ -4,8 +4,23 @@ import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
 
+/**
+ * Règle de changement de voie asymétrique (Dépassement par la gauche dans l'exemple classique).
+ * Le véhicule évalue si la voie de gauche est accessible et s'il a intérêt à l'emprunter 
+ * pour dépasser un véhicule plus lent ou éviter d'être bloqué.
+ */
 public class ChangingLaneRule implements Rule {
 
+    /**
+     * Applique la rège de changement de voie (dépassement).
+     * Modifie l'attribut y du véhicule ciblé si l'algorithme décide
+     * qu'un changement de voie est possible et bénéfique.
+     *
+     * @param currentGrid La grille actuelle de simulation.
+     * @param nextGrid    Non modifiée ici, seulement utilisée symboliquement par l'interface.
+     * @param x           Position longitudinale de la tête du véhicule.
+     * @param y           Voie courante.
+     */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         Cell cell = currentGrid.getCells()[y][x];

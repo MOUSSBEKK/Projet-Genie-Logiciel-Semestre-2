@@ -2,13 +2,19 @@ package modele;
 
 import java.io.*;
 
+/**
+ * Classe utilitaire de sauvegarde et chargement de l'état de la simulation.
+ * Permet de sérialiser et désérialiser la matrice représentant la grille dans un fichier binaire.
+ */
 public class SimulationSaver {
 
     /**
-     * Save the state of the simulation.
-     * @param grid The grid to save.
-     * @param filename Name of the save file.
-     * @return true if the save is ok, false also.
+     * Sauvegarde l'état courant de la grille de simulation dans un fichier.
+     * Effectue une sérialisation complète de l'objet {@link Grid}.
+     *
+     * @param grid La grille contenant l'état du système à sauvegarder.
+     * @param filename Le nom ou chemin du fichier dans lequel persister la grille (ex: "sauvegarde.save").
+     * @return true si la sérialisation s'est déroulée avec succès, false en cas d'erreur E/S.
      */
     public static boolean saveSimulation(Grid grid, String filename) {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename))) {
@@ -21,9 +27,11 @@ public class SimulationSaver {
     }
 
     /**
-     * Load the state of the simulation from a save file.
-     * @param filename Name of the save file.
-     * @return Grid loaded, or null in case of exception.
+     * Charge une route/grille préalablement sauvegardée depuis un fichier.
+     * Restaure l'Automate Cellulaire (grille de cellules) par désérialisation.
+     *
+     * @param filename Le nom ou chemin du fichier contenant la sauvegarde.
+     * @return L'instance restaurée de l'objet {@link Grid}, ou null en cas d'erreur IO / ClassNotFound.
      */
     public static Grid loadSimulation(String filename) {
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {

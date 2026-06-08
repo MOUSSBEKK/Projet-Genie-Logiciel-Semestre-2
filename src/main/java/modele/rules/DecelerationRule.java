@@ -4,8 +4,24 @@ import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
 
+/**
+ * Règle de freinage (décélération) gérant le respect des distances de sécurité.
+ * Un véhicule va adapter sa vitesse ou freiner brutalement en fonction de la distance
+ * qui le sépare de l'obstacle ou du véhicule le plus proche sur la même voie.
+ */
 public class DecelerationRule implements Rule {
 
+    /**
+     * Applique la logique de freinage.
+     * Mesure la distance devant la tête du véhicule courant sur sa voie cible
+     * et réduit la vitesse si nécessaire (maintien de croisière, freinage doux,
+     * ou freinage d'urgence).
+     *
+     * @param currentGrid La grille actuelle de simulation.
+     * @param nextGrid    Non utilisée/modifiée dans cette méthode (changement d'état interne du véhicule).
+     * @param x           Position longitudinale courante de la cellule analysée.
+     * @param y           Index de la voie courante.
+     */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         // y = lane, x = pos
