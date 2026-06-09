@@ -28,27 +28,32 @@ public class RabattementRule implements Rule {
 
         Vehicle v = cell.getVehicle();
 
-        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
-        // On ne déclenche l'évaluation que si la boucle se trouve sur l'avant du véhicule.
+        // Filtre de la Tête
         if (v.getX() != x) return;
 
         int rightLane = y - 1;
 
-        // 1. Vérification des bordures (si on est déjà sur la voie tout à droite)
+        // 1. Vérification des bordures
         if (rightLane < 0) return;
 
-        // 2. Vérification de l'espace latéral dans la grille actuelle (monde figé)
+        // 2. Vérification de l'espace latéral
         if (!isSideClear(currentGrid, rightLane, x, v.getLength())) return;
 
         // 3. Analyse du trafic sur la voie de droite
         int spaceAheadRight = getSpaceAhead(currentGrid, rightLane, x);
 
-        // Calcul de l'espace arrière depuis l'arrière du véhicule
         int rearPos = (x - v.getLength() + 1 + currentGrid.getLength()) % currentGrid.getLength();
         int spaceBehindRight = getSpaceBehind(currentGrid, rightLane, rearPos);
 
-        // 4. Décision : On met à jour la cible (la MovementRule validera la collision)
-        if (rationalLaneChanging(v, spaceAheadRight, spaceBehindRight)) {
+        // 4. Décision : On tente d'abord un rabattement rationnel et sécurisé
+        boolean canChange = rationalLaneChanging(v, spaceAheadRight, spaceBehindRight);
+
+        // Si c'est refusé, le conducteur Agressif force le rabattement (queue de poisson)
+        if (!canChange && v.getBehavior() == Vehicle.Behavior.AGRESSIVE) {
+            canChange = forceLaneChanging(v, spaceAheadRight, spaceBehindRight);
+        }
+
+        if (canChange) {
             v.setY(rightLane);
         }
     }
@@ -61,14 +66,27 @@ public class RabattementRule implements Rule {
         return true;
     }
 
+    // --- LOGIQUE DE DÉCISION ---
     private boolean rationalLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
         int safeDistanceFront = v.getSpeed() + 1;
         boolean isSafeAhead = spaceAhead >= safeDistanceFront;
 
+        // On exige une distance sécurisée à l'arrière pour ne pas gêner
         int safeDistanceBack = Math.max(v.getSpeed(), 2);
         boolean isSafeBehind = spaceBehind >= safeDistanceBack;
 
         return isSafeAhead && isSafeBehind;
+    }
+
+    /**
+     *  Règle de forcing pour se rabattre.
+     * Le conducteur fou s'assure juste de ne pas emboutir la voiture devant lui.
+     * Il se rabat agressivement même s'il coupe complètement la route à celui de derrière.
+     */
+    private boolean forceLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
+        // spaceBehind >= 1 signifie qu'il ignore la vitesse de celui qui arrive derrière.
+        // Tant que la case n'est pas physiquement occupée, il s'insère.
+        return spaceAhead >= (v.getSpeed() + 1) && spaceBehind >= 1;
     }
 
     // --- OUTILS DE LECTURE ---

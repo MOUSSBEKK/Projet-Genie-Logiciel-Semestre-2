@@ -32,40 +32,55 @@ public class RandomizationRule implements Rule {
      */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
-        // y = lane, x = pos
         Cell cell = currentGrid.getCells()[y][x];
         if (!cell.isVehicle()) return;
 
         Vehicle v = cell.getVehicle();
         if (v == null) return;
 
-        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
-        // On ne teste la probabilité de ralentissement aléatoire qu'une seule fois par tick,
-        // exclusivement lorsque la boucle se trouve sur la case avant (la tête).
+        // Filtre de la Tête
         if (v.getX() != x || v.getY() != y) return;
 
-        // On prend la vitesse telle qu'elle a été calculée par Accel/Decel juste avant
         int currentSpeed = v.getSpeed();
-
         int acceleration = v.getAcceleration();
         int L_sa = currentSpeed + acceleration + 1;
 
         int length = currentGrid.getLength();
         int distanceToAhead = 1;
 
-        // On recalcule la distance en observant strictement currentGrid depuis la tête (x)
         while (distanceToAhead <= L_sa && !currentGrid.getCells()[y][(x + distanceToAhead) % length].isObstacle()) {
             distanceToAhead++;
         }
 
-        // --- RALENTISSEMENT ALÉATOIRE ---
-        double probaActuelle = (v.getBehavior() == Vehicle.Behavior.CRAZY) ? 0.50 : probaFreinage;
+        // --- DÉTERMINATION DE LA PROBABILITÉ ET DE LA FORCE DE FREINAGE ---
+        double probaActuelle = probaFreinage;
+        int forceFreinage = acceleration; // Freinage standard (on perd 1 niveau d'accélération)
 
-        // Le ralentissement aléatoire ne s'applique que si la voie est libre devant la tête
+        switch (v.getBehavior()) {
+            case PANICKED:
+                // Le conducteur paniqué freine beaucoup plus souvent (ex: probabilité doublée, capée à 80%)
+                probaActuelle = Math.min(0.80, probaFreinage * 2.5);
+                break;
+
+            case CRAZY:
+                // Le conducteur fou a une probabilité élevée de freiner (ex: 50%)
+                // Mais surtout, il "pile" : sa force de freinage est décuplée
+                probaActuelle = 0.50;
+                forceFreinage = acceleration * 3; // Coup de frein brutal
+                break;
+
+            case DISTRACTED:
+            case CALM:
+            default:
+                // Comportement standard
+                break;
+        }
+
+        // --- RALENTISSEMENT ALÉATOIRE ---
         if (distanceToAhead >= L_sa) {
             if (Math.random() < probaActuelle) {
-                // On ralentit à partir de la vitesse finale actuelle de l'objet
-                v.setSpeed(Math.max(v.getSpeed() - acceleration, 0));
+                // On applique la perte de vitesse selon la force définie
+                v.setSpeed(Math.max(v.getSpeed() - forceFreinage, 0));
             }
         }
     }

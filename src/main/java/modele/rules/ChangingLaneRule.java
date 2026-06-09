@@ -28,35 +28,36 @@ public class ChangingLaneRule implements Rule {
 
         Vehicle v = cell.getVehicle();
 
-        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
-        // Si la case actuelle n'est pas la "tête" du véhicule, on ignore.
-        // Cela empêche le véhicule d'évaluer un dépassement plusieurs fois par tour !
+        // Filtre de la Tête
         if (v.getX() != x) return;
 
-        int targetLane = y + 1; // On tente de monter d'une voie
+        int targetLane = y + 1;
 
         // 1. Vérification des bordures
         if (targetLane >= currentGrid.getCells().length) return;
 
-        // 2. Vérification que la zone latérale est libre dans la grille actuelle
-        // (Ta méthode gérait déjà parfaitement toute la longueur !)
+        // 2. Vérification que la zone latérale est libre
         if (!isSideClear(currentGrid, targetLane, x, v.getLength())) return;
 
         // 3. Analyse du trafic
         int spaceAheadCurrent = getSpaceAhead(currentGrid, y, x);
         Vehicle vehicleAhead = getVehicleAhead(currentGrid, y, x, spaceAheadCurrent);
 
+        // Si le véhicule veut changer de voie...
         if (wantsToChangeLane(v, spaceAheadCurrent, vehicleAhead)) {
             int spaceAheadLeft = getSpaceAhead(currentGrid, targetLane, x);
-
-            // Le calcul depuis l'arrière du véhicule est correct
             int rearPos = (x - v.getLength() + 1 + currentGrid.getLength()) % currentGrid.getLength();
             int spaceBehindLeft = getSpaceBehind(currentGrid, targetLane, rearPos);
 
-            // 4. Décision : On met à jour la cible, la MovementRule validera la collision
-            if (rationalLaneChanging(v, spaceAheadLeft, spaceBehindLeft) ||
-                    forceLaneChanging(v, spaceAheadLeft, spaceBehindLeft)) {
+            // 4. Décision : On tente d'abord une insertion rationnelle
+            boolean canChange = rationalLaneChanging(v, spaceAheadLeft, spaceBehindLeft);
 
+            // Si l'insertion rationnelle échoue, seul un conducteur FOU a le droit de forcer
+            if (!canChange && v.getBehavior() == Vehicle.Behavior.AGRESSIVE) {
+                canChange = forceLaneChanging(v, spaceAheadLeft, spaceBehindLeft);
+            }
+
+            if (canChange) {
                 v.setY(targetLane);
             }
         }
@@ -72,14 +73,18 @@ public class ChangingLaneRule implements Rule {
 
     // --- LOGIQUE D'INTENTION ---
     private boolean wantsToChangeLane(Vehicle v, int distanceToAhead, Vehicle vehicleAhead) {
-        // 1. Si on est bloqué par un obstacle (véhicule devant), on veut dépasser !
-        int criticalDist = v.getSpeed() + 1;
+        // Le conducteur fou veut dépasser H24
+        if (v.getBehavior() == Vehicle.Behavior.AGRESSIVE) {
+            return true;
+        }
 
+        // 1. Bloqué par un obstacle
+        int criticalDist = v.getSpeed() + 1;
         if (distanceToAhead <= criticalDist) {
             return true;
         }
 
-        // 2. Si on est libre, on ne change que si on peut aller plus vite
+        // 2. Bloqué par un véhicule plus lent
         if (vehicleAhead != null && vehicleAhead.getSpeed() < v.getSpeed()) {
             return true;
         }
@@ -87,10 +92,12 @@ public class ChangingLaneRule implements Rule {
         return false;
     }
 
+    // --- LOGIQUE DE DÉCISION ---
     private boolean rationalLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
         return spaceAhead >= (v.getSpeed() + v.getAcceleration() + 1) &&
                 spaceBehind >= (v.getMaxSpeed() + 1);
     }
+
 
     private boolean forceLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
         return spaceAhead >= (v.getSpeed() + v.getAcceleration() + 1) &&

@@ -110,14 +110,45 @@ public class TrafficCanvasView extends Canvas {
                     // On dessine le véhicule 3 fois (à gauche, au centre, à droite).
                     // JavaFX cachera tout seul ce qui dépasse de l'écran, ce qui crée une transition
                     // parfaite quand un long camion traverse le bord de l'écran.
+                    // L'ASTUCE MAGIQUE POUR LE PAC-MAN EFFECT
                     for (int offset = -1; offset <= 1; offset++) {
                         double x = (trueCellRearX * cellSize) + (offset * gridPixelWidth);
 
-                        // --- LA CARROSSERIE (S'adapte à la longueur) ---
+                        // --- 1. IDENTIFICATION DU COMPORTEMENT ---
+                        Color behaviorColor = null;
+                        switch (v.getBehavior()) {
+                            case AGRESSIVE:
+                                behaviorColor = Color.web("#FF3300");
+                                break; // Rouge/Orange vif
+                            case PANICKED:
+                                behaviorColor = Color.web("#00E5FF");
+                                break; // Cyan fluo
+                            case CRAZY:
+                                behaviorColor = Color.web("#FF00FF");
+                                break; // Magenta pur
+                            default:
+                                break; // CALM ou normal
+                        }
+
+                        // --- 2. L'AURA (Dessinée EN DESSOUS de la carrosserie) ---
+                        if (behaviorColor != null) {
+                            // On crée un halo semi-transparent (40% d'opacité) qui déborde de la voiture
+                            gc.setFill(behaviorColor.deriveColor(0, 1, 1, 0.4));
+                            gc.fillRoundRect(x, y, pixelWidth, cellSize, 8, 8);
+                        }
+
+                        // --- 3. LA CARROSSERIE (S'adapte à la longueur et à la vitesse) ---
                         gc.setFill(vehicleColor);
                         gc.fillRoundRect(x + 2, y + 2, pixelWidth - 4, cellSize - 4, 6, 6);
 
-                        // --- DETAILS COMMUNS ---
+                        // --- 4. LE MARQUAGE SUR LE TOIT (Très visible même de loin) ---
+                        if (behaviorColor != null) {
+                            gc.setFill(behaviorColor);
+                            // Une bande centrale verticale sur le toit (façon voiture de course ou gyrophare)
+                            gc.fillRect(x + (pixelWidth / 2) - 3, y + 2, 6, cellSize - 4);
+                        }
+
+                        // --- 5. DETAILS COMMUNS ---
                         // Pare-brise avant (vers la droite)
                         gc.setFill(Color.web("#1A252F"));
                         gc.fillRoundRect(x + pixelWidth - 10, y + 4, 4, cellSize - 8, 2, 2);
@@ -130,14 +161,11 @@ public class TrafficCanvasView extends Canvas {
                         gc.fillOval(x + pixelWidth - 5, y + 3, 3, 3);
                         gc.fillOval(x + pixelWidth - 5, y + cellSize - 6, 3, 3);
 
-                        // --- ⭐ DÉTAILS VISUELS PAR TYPE (Polymorphisme) ⭐ ---
+                        // --- 6. DÉTAILS VISUELS PAR TYPE (Polymorphisme) ---
                         if (v instanceof Truck) {
-                            // On dessine la cassure entre la cabine et la remorque du camion
                             gc.setFill(Color.web("#2C3E50", 0.6));
                             gc.fillRect(x + pixelWidth - cellSize, y + 2, 3, cellSize - 4);
-                        }
-                        else if (v instanceof Bus) {
-                            // On dessine un long bandeau noir/bleuté pour les fenêtres latérales du bus
+                        } else if (v instanceof Bus) {
                             gc.setFill(Color.web("#34495E", 0.7));
                             gc.fillRect(x + 12, y + 4, pixelWidth - 28, cellSize - 8);
                         }
@@ -147,3 +175,4 @@ public class TrafficCanvasView extends Canvas {
         }
     }
 }
+

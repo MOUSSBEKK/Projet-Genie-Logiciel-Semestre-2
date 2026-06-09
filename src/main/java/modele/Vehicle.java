@@ -15,7 +15,7 @@ public abstract class Vehicle implements Serializable {
      * Définit le comportement psychologique du conducteur du véhicule.
      * Influence potentiellement les règles de mouvement et de randomisation.
      */
-    public enum Behavior { CALM, DISTRACTED, PANICKED, CRAZY }
+    public enum Behavior { CALM, DISTRACTED, PANICKED, CRAZY, AGRESSIVE }
     
     /**
      * Définit l'état matériel ou l'état de mouvement actuel du véhicule.
