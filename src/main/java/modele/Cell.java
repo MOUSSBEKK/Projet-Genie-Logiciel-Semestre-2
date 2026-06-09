@@ -59,6 +59,10 @@ public class Cell implements Serializable {
         return this.isVehicle() || this.type == CellType.WALL || this.type == CellType.GRASS;
     }
     
+    public boolean isExit() {
+        return this.type == CellType.EXIT;
+    }
+
     /**
      * Place un véhicule sur cette cellule.
      * @param v Le véhicule à placer.

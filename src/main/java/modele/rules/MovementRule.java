@@ -59,6 +59,12 @@ public class MovementRule implements Rule {
             targetLane = y;
             newX = (x + v.getSpeed()) % length; // Recalcul de la position de la tête sur la voie d'origine
         }
+        for(int distanceToExit= x;distanceToExit<newX;distanceToExit++) {
+            if (nextGrid.getCells()[targetLane][distanceToExit].isExit()) {
+                newX=distanceToExit;
+                break;
+            }
+        }
 
         // 3. PLACEMENT DE TOUT LE CORPS DANS LA GRILLE DU FUTUR (nextGrid)
         for (int i = 0; i < v.getLength(); i++) {
