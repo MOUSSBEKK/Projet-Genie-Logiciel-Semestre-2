@@ -84,9 +84,8 @@ public class RabattementRule implements Rule {
      * Il se rabat agressivement même s'il coupe complètement la route à celui de derrière.
      */
     private boolean forceLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
-        // spaceBehind >= 1 signifie qu'il ignore la vitesse de celui qui arrive derrière.
         // Tant que la case n'est pas physiquement occupée, il s'insère.
-        return spaceAhead >= (v.getSpeed() + 1) && spaceBehind >= 1;
+         return spaceAhead >= v.getSpeed() && spaceBehind >= 1;
     }
 
     // --- OUTILS DE LECTURE ---
