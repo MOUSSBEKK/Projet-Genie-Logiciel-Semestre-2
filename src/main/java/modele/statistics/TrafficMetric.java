@@ -32,4 +32,8 @@ public interface TrafficMetric {
      * @return Le nom lisible de la métrique (utile pour l'UI ou les logs).
      */
     String getName();
+
+    default boolean isDisplayableAsGraph() {
+        return true; // Par défaut, tout est un graphique
+    }
 }

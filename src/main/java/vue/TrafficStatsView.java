@@ -4,6 +4,7 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Label;
 import modele.statistics.StatisticsManager;
 import modele.statistics.TrafficMetric;
 
@@ -11,18 +12,28 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class TrafficStatsView extends VBox {
-
     // On garde une référence sur la série de données de chaque graphique
     private final Map<String, XYChart.Series<Number, Number>> chartSeriesMap = new HashMap<>();
+    private final Map<String, Label> labelMap = new HashMap<>(); // Pour les affichages texte
 
     public TrafficStatsView(StatisticsManager statsManager) {
-        this.setSpacing(20);
-        this.setStyle("-fx-padding: 10;");
+        this.setSpacing(10);
+        this.setStyle("-fx-padding: 10; -fx-background-color: #f4f4f4;");
 
-        // SOLID (OCP) : On crée automatiquement un graphique pour chaque métrique enregistrée
         for (TrafficMetric metric : statsManager.getMetrics()) {
-            createChart(metric);
+            if (metric.isDisplayableAsGraph()) {
+                createChart(metric);
+            } else {
+                createLabel(metric);
+            }
         }
+    }
+
+    private void createLabel(TrafficMetric metric) {
+        Label label = new Label(metric.getName() + " : 0");
+        label.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+        labelMap.put(metric.getName(), label);
+        this.getChildren().add(label);
     }
 
     private void createChart(TrafficMetric metric) {
@@ -55,15 +66,17 @@ public class TrafficStatsView extends VBox {
      */
     public void updateRealTime(int tick, StatisticsManager statsManager) {
         for (TrafficMetric metric : statsManager.getMetrics()) {
-            XYChart.Series<Number, Number> series = chartSeriesMap.get(metric.getName());
+            Double latestValue = metric.getHistory().get(tick);
+            if (latestValue == null) continue;
 
-            if (series != null) {
-                // On récupère la valeur tout juste calculée pour ce tick
-                Double latestValue = metric.getHistory().get(tick);
-                if (latestValue != null) {
-                    // On injecte le point dans le graphique (JavaFX s'occupe du rafraîchissement visuel)
-                    series.getData().add(new XYChart.Data<>(tick, latestValue));
-                }
+            if (metric.isDisplayableAsGraph()) {
+                XYChart.Series<Number, Number> series = chartSeriesMap.get(metric.getName());
+                series.getData().add(new XYChart.Data<>(tick, latestValue));
+            } else {
+                Label label = labelMap.get(metric.getName());
+                // Formater le texte (ex: 12.50 -> 12.5)
+                String valueStr = (latestValue % 1 == 0) ? String.format("%.0f", latestValue) : String.format("%.2f", latestValue);
+                label.setText(metric.getName() + " : " + valueStr);
             }
         }
     }

@@ -4,9 +4,7 @@ import javafx.animation.AnimationTimer;
 
 import modele.Grid;
 import modele.Simulation;
-import modele.statistics.AverageSpeedMetric;
-import modele.statistics.DensityMetric;
-import modele.statistics.StatisticsManager;
+import modele.statistics.*;
 
 import vue.TrafficCanvasView;
 import vue.TrafficStatsView;
@@ -54,9 +52,7 @@ public class TrafficSimulationController {
 
         this.statsManager = new StatisticsManager();
 
-        // Register all desired metrics
-        this.statsManager.registerMetric(new AverageSpeedMetric());
-        this.statsManager.registerMetric(new DensityMetric());
+        StatisticsConfigurator.configure(this.statsManager);
 
         this.simulation.addObserver(this.statsManager);
 

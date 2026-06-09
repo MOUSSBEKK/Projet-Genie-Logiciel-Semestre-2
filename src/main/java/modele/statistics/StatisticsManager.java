@@ -33,20 +33,22 @@ public class StatisticsManager implements SimulationObserver {
      */
     @Override
     public void onTickCompleted(int tick, Grid grid) {
-        List<Vehicle> activeVehicles = new ArrayList<>();
+        // Utiliser un Set pour garantir l'unicité des véhicules
+        java.util.Set<Vehicle> uniqueVehicles = new java.util.HashSet<>();
         Cell[][] cells = grid.getCells();
         int totalCells = grid.getLength() * cells.length;
 
         for (int l = 0; l < cells.length; l++) {
             for (int p = 0; p < cells[l].length; p++) {
                 if (cells[l][p].isVehicle()) {
-                    // Attention: cette liste peut contenir plusieurs fois le même objet si véhicule long
-                    activeVehicles.add(cells[l][p].getVehicle());
+                    uniqueVehicles.add(cells[l][p].getVehicle());
                 }
             }
         }
 
-        // Calculation step
+        // Convertir en List pour respecter ton interface TrafficMetric
+        List<Vehicle> activeVehicles = new ArrayList<>(uniqueVehicles);
+
         for (TrafficMetric metric : metrics) {
             metric.calculate(tick, activeVehicles, totalCells);
         }
