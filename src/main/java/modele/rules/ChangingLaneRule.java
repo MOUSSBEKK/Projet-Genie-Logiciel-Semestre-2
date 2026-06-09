@@ -73,10 +73,6 @@ public class ChangingLaneRule implements Rule {
 
     // --- LOGIQUE D'INTENTION ---
     private boolean wantsToChangeLane(Vehicle v, int distanceToAhead, Vehicle vehicleAhead) {
-        // Le conducteur fou veut dépasser H24
-        if (v.getBehavior() == Vehicle.Behavior.AGRESSIVE) {
-            return true;
-        }
 
         // 1. Bloqué par un obstacle
         int criticalDist = v.getSpeed() + 1;
@@ -100,8 +96,9 @@ public class ChangingLaneRule implements Rule {
 
 
     private boolean forceLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
+        // Le conducteur Agressif accepte que le véhicule derrière lui soit très proche
         return spaceAhead >= (v.getSpeed() + v.getAcceleration() + 1) &&
-                (spaceBehind >= v.getMaxSpeed() && spaceBehind < (v.getMaxSpeed() + 1));
+                spaceBehind >= v.getSpeed(); // Marge réduite
     }
 
     // --- OUTILS DE LECTURE ---
@@ -115,7 +112,8 @@ public class ChangingLaneRule implements Rule {
 
     private Vehicle getVehicleAhead(Grid grid, int lane, int pos, int dist) {
         if (dist >= grid.getLength()) return null;
-        return grid.getCells()[lane][(pos + dist) % grid.getLength()].getVehicle();
+        // On ajoute +1 pour cibler la case APRES l'espace vide
+        return grid.getCells()[lane][(pos + dist + 1) % grid.getLength()].getVehicle();
     }
 
     private int getSpaceBehind(Grid grid, int lane, int pos) {
