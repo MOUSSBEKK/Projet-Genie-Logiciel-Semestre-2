@@ -1,23 +1,29 @@
 package modele;
 
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Classe utilitaire de sauvegarde et chargement de l'état de la simulation.
- * Permet de sérialiser et désérialiser la matrice représentant la grille dans un fichier binaire.
- */
 public class SimulationSaver {
 
-    /**
-     * Sauvegarde l'état courant de la grille de simulation dans un fichier.
-     * Effectue une sérialisation complète de l'objet {@link Grid}.
-     *
-     * @param grid La grille contenant l'état du système à sauvegarder.
-     * @param filename Le nom ou chemin du fichier dans lequel persister la grille (ex: "sauvegarde.save").
-     * @return true si la sérialisation s'est déroulée avec succès, false en cas d'erreur E/S.
-     */
+    public static final String SAVE_DIR = "sauvegardes";
+
+    public static File getSaveDirectory() {
+        File dir = new File(SAVE_DIR);
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+        return dir;
+    }
+
     public static boolean saveSimulation(Grid grid, String filename) {
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename))) {
+        // Force l'extension .save si l'utilisateur ne l'a pas écrite
+        if (!filename.endsWith(".save")) {
+            filename += ".save";
+        }
+        File destFile = new File(getSaveDirectory(), filename);
+        
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(destFile))) {
             oos.writeObject(grid);
             return true;
         } catch (IOException e) {
@@ -26,19 +32,29 @@ public class SimulationSaver {
         }
     }
 
-    /**
-     * Charge une route/grille préalablement sauvegardée depuis un fichier.
-     * Restaure l'Automate Cellulaire (grille de cellules) par désérialisation.
-     *
-     * @param filename Le nom ou chemin du fichier contenant la sauvegarde.
-     * @return L'instance restaurée de l'objet {@link Grid}, ou null en cas d'erreur IO / ClassNotFound.
-     */
     public static Grid loadSimulation(String filename) {
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
+        File srcFile = new File(getSaveDirectory(), filename);
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(srcFile))) {
             return (Grid) ois.readObject();
         } catch (IOException | ClassNotFoundException e) {
             e.printStackTrace();
             return null;
         }
+    }
+
+    /**
+     * Scanne le dossier de sauvegarde et retourne la liste des noms de fichiers .save
+     */
+    public static List<String> getSavedFilesList() {
+        List<String> fileNames = new ArrayList<>();
+        File dir = getSaveDirectory();
+        File[] files = dir.listFiles((directory, name) -> name.endsWith(".save"));
+        
+        if (files != null) {
+            for (File file : files) {
+                fileNames.add(file.getName());
+            }
+        }
+        return fileNames;
     }
 }

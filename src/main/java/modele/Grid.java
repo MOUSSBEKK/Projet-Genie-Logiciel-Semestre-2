@@ -27,6 +27,9 @@ public class Grid implements Serializable {
         this.cells = new Cell[laneCount][length];
         reset(); // On remplit la grille de cellules vides
     }
+    public int getLanes(){
+        return laneCount;
+    }
 
 
     public int getLength() {
