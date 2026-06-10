@@ -50,6 +50,23 @@ public class TrafficCanvasView extends Canvas {
                         gc.setFill(Color.web("#2980B9"));
                         gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
                         break;
+
+                    case ENTRY_AGRESSIVE:
+                        gc.setFill(Color.web("#E74C3C")); // Rouge (Agressif)
+                        gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
+                        break;
+                    case ENTRY_PANICKED:
+                        gc.setFill(Color.web("#00BCD4")); // Cyan (Paniqué)
+                        gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
+                        break;
+                    case ENTRY_CRAZY:
+                        gc.setFill(Color.web("#9B59B6")); // Violet/Magenta (Fou)
+                        gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
+                        break;
+                    case ENTRY_CALM:
+                        gc.setFill(Color.web("#2ECC71")); // Vert clair (Calme)
+                        gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
+                        break;
                     case EXIT:
                         gc.setFill(Color.web("#D35400"));
                         gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);

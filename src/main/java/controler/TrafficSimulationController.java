@@ -104,6 +104,16 @@ public class TrafficSimulationController {
                 } else if ("EXIT".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.EXIT);
                 }
+                // ⭐ NOUVEAU : Les générateurs spécifiques
+                else if ("ENTRY_AGRESSIVE".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_AGRESSIVE);
+                } else if ("ENTRY_CALM".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_CALM);
+                } else if ("ENTRY_PANICKED".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_PANICKED);
+                } else if ("ENTRY_CRAZY".equals(currentTool)) {
+                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_CRAZY);
+                }
 
                 // Redraw immediately if the game is paused so we can see our clicks
                 if (isPaused()) {
