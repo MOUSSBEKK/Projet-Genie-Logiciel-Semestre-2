@@ -37,7 +37,7 @@ public class MovementRule implements Rule {
         if (v.isExited()) return;
 
         int length = currentGrid.getLength();
-        int newX = (x + v.getSpeed()) % length;
+        int newX = x + v.getSpeed();
         int targetLane = v.getY(); // La voie potentiellement modifiée par les règles de dépassement/rabattement
 
         // 1. VÉRIFICATION DE SÉCURITÉ SUR TOUTE LA LONGUEUR (Dans la grille du futur)
