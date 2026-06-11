@@ -4,6 +4,14 @@ import modele.*;
 
 public class EntryRule implements Rule {
 
+    // ⭐ NOUVEAU : Variable statique modifiable depuis l'interface
+    private static double tauxApparition = 0.10;
+
+    // ⭐ NOUVEAU : Setter pour mettre à jour la valeur
+    public static void setTauxApparition(double taux) {
+        tauxApparition = taux;
+    }
+
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         Cell cell = currentGrid.getCells()[y][x];
@@ -18,8 +26,8 @@ public class EntryRule implements Rule {
 
         if (isAnyEntry && !cell.isVehicle()) {
 
-            // 2. Débit global : 10% de chance d'apparition à ce tick
-            if (Math.random() < 0.10) {
+            // 2. ⭐ MODIFIÉ : Utilisation du taux dynamique au lieu de 0.10
+            if (Math.random() < tauxApparition) {
 
                 // 3. Typologie du véhicule (Voiture, Camion, Bus) - inchangé
                 double typeRand = Math.random();

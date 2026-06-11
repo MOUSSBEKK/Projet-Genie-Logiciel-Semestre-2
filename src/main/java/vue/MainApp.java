@@ -171,6 +171,24 @@ public class MainApp extends Application {
             probaLabel.setText(String.format("Freinage : %.0f%%", proba * 100));
         });
 
+
+    // NOUVEAU : Réglage du taux d'apparition (Spawn)
+        Label spawnLabel = new Label("Apparition : 10%");
+        spawnLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 5px 0 15px;");
+
+        Slider spawnSlider = new Slider(0.0, 1.0, 0.1); // Min 0, Max 1, Valeur initiale 0.1
+        spawnSlider.setPrefWidth(140);
+        spawnSlider.setStyle("-fx-cursor: hand;");
+        spawnSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
+            double taux = newVal.doubleValue();
+            // Appel direct à la méthode statique créée dans EntryRule
+            modele.rules.EntryRule.setTauxApparition(taux);
+            spawnLabel.setText(String.format("Apparition : %.0f%%", taux * 100));
+        });
+
+
+
+
         // Boutons d'action
         Button btnPause = new Button("Pause / Play");
         btnPause.setStyle("-fx-base: #E67E22; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
@@ -209,8 +227,10 @@ public class MainApp extends Application {
             showMainMenu();
         });
 
-        toolbar.getChildren().addAll(probaLabel, probaSlider, btnPause, btnStep, btnSave, btnMenu);
+
+        toolbar.getChildren().addAll(probaLabel, probaSlider, spawnLabel, spawnSlider, btnPause, btnStep, btnSave, btnMenu);
         root.setBottom(toolbar);
+
 
         Scene simScene = new Scene(root);
         primaryStage.setScene(simScene);
