@@ -54,6 +54,10 @@ public class TrafficCanvasView extends Canvas {
                         gc.setFill(Color.web("#D35400"));
                         gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
                         break;
+                    case LOOPER:
+                        gc.setFill(Color.web("#7F00FF"));
+                        gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
+                        break;
                     default: break;
                 }
                 gc.setStroke(theme.emptyCellColor().deriveColor(0, 1, 1, 0.2));

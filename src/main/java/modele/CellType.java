@@ -14,5 +14,7 @@ public enum CellType {
     /** Point de génération/apparition automatique des véhicules. */
     ENTRY,  
     /** Point de sortie de la simulation, détruisant les véhicules qui l'atteignent. */
-    EXIT    
+    EXIT,    
+    /** Point de looping de la simulation */
+    LOOPER
 }

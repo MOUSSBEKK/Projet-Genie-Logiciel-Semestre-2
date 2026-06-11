@@ -25,6 +25,7 @@ public class Simulation {
         // --- 1. RÈGLES DE GESTION DE GRILLE ---
         ruleList.add(new ExitRule());
         ruleList.add(new EntryRule());
+        ruleList.add(new LooperRule());
 
         // --- 2. RÈGLES DE TRAFIC ---
         ruleList.add(new ChangingLaneRule());
@@ -79,6 +80,7 @@ public class Simulation {
                 // On recopie uniquement la géométrie (Murs, Entrées, Sorties)
                 // Les cases n'ont PAS de véhicules pour le moment.
                 nextGrid.getCells()[l][p].setType(oldCells[l][p].getType());
+                nextGrid.getCells()[l][p].setLooper(oldCells[l][p].getLooper());
             }
         }
 

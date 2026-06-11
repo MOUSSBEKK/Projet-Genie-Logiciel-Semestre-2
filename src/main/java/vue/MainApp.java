@@ -145,7 +145,7 @@ public class MainApp extends Application {
         toolbar.setStyle("-fx-padding: 15px; -fx-background-color: #1A252F;");
 
         ToggleGroup toolGroup = new ToggleGroup();
-        String[] tools = {"CAR", "TRUCK", "BUS", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT"};
+        String[] tools = {"CAR", "TRUCK", "BUS", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "EXIT", "LOOPER"};
 
         for (String tool : tools) {
             ToggleButton btn = new ToggleButton(tool);

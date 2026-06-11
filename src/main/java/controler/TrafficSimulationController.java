@@ -1,9 +1,10 @@
 package controler;
 
 import javafx.animation.AnimationTimer;
-
+import modele.CellType;
 import modele.Grid;
 import modele.Simulation;
+import modele.rules.LooperRule;
 import modele.statistics.*;
 
 import vue.TrafficCanvasView;
@@ -33,6 +34,13 @@ public class TrafficSimulationController {
 
     // Logical interval: 200 ms (5 frames par seconde pour la mise à jour logique)
     private final double updateIntervalNanos = 200_000_000;
+
+    // --- ATTRIBUTES FOR LOOPER ---
+    private int nextLooperId = 0;
+    private boolean placingLooperPair = false;
+    private int firstLooperX = -1;
+    private int firstLooperY = -1;
+    private boolean timePaused = false;
 
     // --- CONSTRUCTOR ---
     /**
@@ -92,7 +100,16 @@ public class TrafficSimulationController {
                 else if ("ERASE".equals(currentTool)) {
                     // LA GOMME ABSOLUE : Enlève la voiture ET remet de l'asphalte
                     grid.removeCar(lane, pos);
-                    grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
+                    if(grid.getCells()[lane][pos].getType()==modele.CellType.LOOPER && !this.placingLooperPair){
+                        LooperRule loop = grid.getCells()[lane][pos].getLooper();
+                        if(loop != null){
+                            grid.getCells()[loop.getYotherLooper()][loop.getXotherLooper()].setType(modele.CellType.ROAD);    
+                            grid.getCells()[loop.getYotherLooper()][loop.getXotherLooper()].setLooper(null);
+                        }
+                        grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
+                        grid.getCells()[lane][pos].setLooper(null);
+                    }
+                    else{ grid.getCells()[lane][pos].setType(modele.CellType.ROAD); }
                 } else if ("ROAD".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
                 } else if ("GRASS".equals(currentTool)) {
@@ -103,6 +120,44 @@ public class TrafficSimulationController {
                     grid.getCells()[lane][pos].setType(modele.CellType.ENTRY);
                 } else if ("EXIT".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.EXIT);
+                } else if ("LOOPER".equals(currentTool)) {
+                    if(!placingLooperPair){
+                        this.timePaused=isPaused();
+                        setPaused(true);
+                        this.placingLooperPair=true;
+                        
+                        this.firstLooperX = pos;
+                        this.firstLooperY = lane;
+                        
+                        grid.getCells()[lane][pos].setType(modele.CellType.LOOPER);
+                    }
+                    else{
+                        if(lane!=firstLooperY || pos!=firstLooperX){
+                            grid.getCells()[lane][pos].setType(CellType.LOOPER);
+                            
+                            LooperRule l1 = new LooperRule();
+                            l1.setIdentity(this.nextLooperId);
+                            l1.setXotherLooper(pos);
+                            l1.setYotherLooper(lane);
+                            grid.getCells()[firstLooperY][firstLooperX].setLooper(l1);
+
+                            LooperRule l2 = new LooperRule();
+                            l2.setIdentity(this.nextLooperId);
+                            l2.setXotherLooper(firstLooperX);
+                            l2.setYotherLooper(firstLooperY);
+                            grid.getCells()[lane][pos].setLooper(l2);
+
+                            placingLooperPair = false;
+                            nextLooperId++;
+                            firstLooperX = -1;
+                            firstLooperY = -1;
+                            setPaused(this.timePaused);
+
+
+                        }
+                    }
+                    
+
                 }
 
                 // Redraw immediately if the game is paused so we can see our clicks
@@ -114,6 +169,9 @@ public class TrafficSimulationController {
     }
 
     public void setCurrentTool(String tool) {
+        if(this.placingLooperPair && !"LOOPER".equals(tool)){
+            return;
+        }
         this.currentTool = tool;
     }
 
