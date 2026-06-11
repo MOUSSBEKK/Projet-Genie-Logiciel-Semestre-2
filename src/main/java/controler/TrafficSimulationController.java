@@ -36,7 +36,6 @@ public class TrafficSimulationController {
     private final double updateIntervalNanos = 200_000_000;
 
     // --- ATTRIBUTES FOR LOOPER ---
-    private int nextLooperId = 0;
     private boolean placingLooperPair = false;
     private int firstLooperX = -1;
     private int firstLooperY = -1;
@@ -136,20 +135,17 @@ public class TrafficSimulationController {
                             grid.getCells()[lane][pos].setType(CellType.LOOPER);
                             
                             LooperRule l1 = new LooperRule();
-                            l1.setIdentity(this.nextLooperId);
                             l1.setXotherLooper(pos);
                             l1.setYotherLooper(lane);
                             
                             grid.getCells()[firstLooperY][firstLooperX].setLooper(l1);
 
                             LooperRule l2 = new LooperRule();
-                            l2.setIdentity(this.nextLooperId);
                             l2.setXotherLooper(firstLooperX);
                             l2.setYotherLooper(firstLooperY);
                             grid.getCells()[lane][pos].setLooper(l2);
 
                             placingLooperPair = false;
-                            nextLooperId++;
                             firstLooperX = -1;
                             firstLooperY = -1;
                             setPaused(this.timePaused);

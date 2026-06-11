@@ -2,8 +2,6 @@ package modele;
 
 import java.io.Serializable;
 
-import modele.rules.LooperRule;
-
 /**
  * Représente une cellule individuelle au sein de la grille de simulation.
  * Une cellule possède des coordonnées (x,y), peut contenir un véhicule,
@@ -17,7 +15,6 @@ public class Cell implements Serializable {
     private int maxSpeed;
     // Type de la cellule
     private CellType type;
-    private LooperRule looper;
 
     /**
      * Crée une nouvelle cellule aux coordonnées données.
@@ -33,7 +30,6 @@ public class Cell implements Serializable {
         this.vehiclePresent = null; // La case est vide au départ
         this.maxSpeed = 5;
         this.type = CellType.ROAD; // Route par défaut pour ne pas casser l'existant
-        this.looper=null;
     }
 
     /**
@@ -64,7 +60,7 @@ public class Cell implements Serializable {
     }
     
     public boolean isExit() {
-        return this.type == CellType.EXIT || this.type == CellType.LOOPER ;
+        return this.type == CellType.EXIT;
     }
 
     /**
@@ -101,15 +97,4 @@ public class Cell implements Serializable {
 
     public int getX() { return x; }
     public int getY() { return y; }
-
-    /**
-     * Relie la case LOOPER avec ces information.
-     * @param looper Les informations du looper.
-     */
-    public void setLooper(LooperRule loop) { this.looper = loop; }
-
-    /**
-     * @return Les informations liés à la case LOOPER.
-     */
-    public LooperRule getLooper() { return this.looper; }
 }

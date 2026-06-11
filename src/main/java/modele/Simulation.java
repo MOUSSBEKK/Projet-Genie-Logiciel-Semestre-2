@@ -80,7 +80,6 @@ public class Simulation {
                 // On recopie uniquement la géométrie (Murs, Entrées, Sorties)
                 // Les cases n'ont PAS de véhicules pour le moment.
                 nextGrid.getCells()[l][p].setType(oldCells[l][p].getType());
-                nextGrid.getCells()[l][p].setLooper(oldCells[l][p].getLooper());
             }
         }
 
