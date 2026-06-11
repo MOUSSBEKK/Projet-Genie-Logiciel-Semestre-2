@@ -21,10 +21,12 @@ public class LooperRule implements Rule{
         // Si la cellule est un loop et contient un véhicule
         if (cell.getType() == CellType.LOOPER && cell.isVehicle()) {
             if(cell.getLooper() == null) return;
-            xOtherLoop=cell.getLooper().getXotherLooper();
-            yOtherLoop=cell.getLooper().getYotherLooper();
+            this.xOtherLoop=cell.getLooper().getXotherLooper();
+            this.yOtherLoop=cell.getLooper().getYotherLooper();
+            System.out.println("x: "+xOtherLoop);
+            
             identity=cell.getLooper().getIdentity();
-            Cell loopCell = currentGrid.getCells()[yOtherLoop][xOtherLoop];
+            Cell loopCell = currentGrid.getCells()[this.yOtherLoop][this.xOtherLoop];
             Vehicle v = cell.getVehicle();
 
             // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐

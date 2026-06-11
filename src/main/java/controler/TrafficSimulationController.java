@@ -139,6 +139,7 @@ public class TrafficSimulationController {
                             l1.setIdentity(this.nextLooperId);
                             l1.setXotherLooper(pos);
                             l1.setYotherLooper(lane);
+                            
                             grid.getCells()[firstLooperY][firstLooperX].setLooper(l1);
 
                             LooperRule l2 = new LooperRule();
