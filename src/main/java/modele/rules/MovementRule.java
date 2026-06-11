@@ -30,51 +30,66 @@ public class MovementRule implements Rule {
 
         // SÉCURITÉ VÉHICULES LONGS : On ne traite le véhicule que par sa tête
         if (v.getX() != x) return;
+
+        // SÉCURITÉ SORTIE : Si le véhicule est déjà marqué comme sorti, on s'arrête
         if (v.isExited()) return;
 
         int length = currentGrid.getLength();
         int targetLane = v.getY(); // Voie demandée (potentiellement modifiée par le changement de voie)
         int requestedSpeed = v.getSpeed();
 
-        // 1. VÉRIFICATION DU TRAJET SUR LA VOIE CIBLE (Évite l'effet tunnel)
+        // 1. VÉRIFICATION DU TRAJET SUR LA VOIE CIBLE
         int safeDistance = 0;
         boolean collisionDetected = false;
 
         for (int d = 1; d <= requestedSpeed; d++) {
             int checkX = (x + d) % length;
-            // On inspecte TOUTES les cases traversées une par une
+
+            // Cas A : Obstacle (mur, herbe, voiture) -> On s'arrête AVANT la case
             if (nextGrid.getCells()[targetLane][checkX].isObstacle()) {
                 collisionDetected = true;
-                break; // Obstacle trouvé (mur, herbe ou voiture), on s'arrête ici
+                break;
             }
-            safeDistance++; // La voie est libre pour cette case
+
+            // La case est valide, on l'ajoute à la distance franchissable
+            safeDistance++;
+
+            // Cas B : Sortie (Exit) -> On s'arrête SUR la case (on ne va pas plus loin)
+            if (nextGrid.getCells()[targetLane][checkX].isExit()) {
+                break;
+            }
         }
 
-        // 2. GESTION DU CONFLIT ET DU REPLI SÉCURISÉ
+        // 2. GESTION DU CONFLIT ET REPLI SÉCURISÉ SUR LA VOIE D'ORIGINE
         if (collisionDetected) {
-            // Cas A : Le problème a eu lieu lors d'un changement de voie -> Repli sur la voie d'origine
+            // Si le problème a eu lieu lors d'un changement de voie, on retourne sur la voie de départ
             if (targetLane != y) {
                 v.setY(y);
                 targetLane = y;
 
-                // On doit RE-VÉRIFIER le trajet sur la voie d'origine
+                // On recalcule entièrement le trajet disponible sur la voie d'origine
                 safeDistance = 0;
                 for (int d = 1; d <= requestedSpeed; d++) {
                     int checkX = (x + d) % length;
+
                     if (nextGrid.getCells()[targetLane][checkX].isObstacle()) {
                         break;
                     }
+
                     safeDistance++;
+
+                    if (nextGrid.getCells()[targetLane][checkX].isExit()) {
+                        break;
+                    }
                 }
             }
-            // Cas B : Le véhicule était déjà sur sa voie (safeDistance a déjà la bonne valeur réduite)
         }
 
-        // On applique la vitesse finale validée et sécurisée
+        // On applique la vitesse finale validée (bridée par un obstacle ou une sortie)
         v.setSpeed(safeDistance);
         int newX = (x + v.getSpeed()) % length;
 
-        // 3. PLACEMENT DE TOUT LE CORPS DANS LA GRILLE DU FUTUR
+        // 3. PLACEMENT DE TOUT LE CORPS DANS LA GRILLE DU FUTUR (nextGrid)
         for (int i = 0; i < v.getLength(); i++) {
             int bodyX = (newX - i + length) % length;
             nextGrid.getCells()[targetLane][bodyX].setVehicle(v);
