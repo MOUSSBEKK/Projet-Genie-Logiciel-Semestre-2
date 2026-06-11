@@ -3,8 +3,9 @@ package controler;
 import javafx.animation.AnimationTimer;
 import modele.CellType;
 import modele.Grid;
-import modele.Simulation;
+import modele.Cell;
 import modele.rules.LooperRule;
+import modele.Simulation;
 import modele.statistics.*;
 
 import vue.TrafficCanvasView;
@@ -137,8 +138,7 @@ public class TrafficSimulationController {
                             LooperRule l1 = new LooperRule();
                             l1.setXotherLooper(pos);
                             l1.setYotherLooper(lane);
-                            
-                            grid.getCells()[firstLooperY][firstLooperX].setLooper(l1);
+                            grid.getCells()[firstLooperY][firstLooperX].setLooper(l1);;
 
                             LooperRule l2 = new LooperRule();
                             l2.setXotherLooper(firstLooperX);

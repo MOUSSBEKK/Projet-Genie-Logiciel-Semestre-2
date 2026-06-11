@@ -39,6 +39,8 @@ public abstract class Vehicle implements Serializable {
     private VehicleState state;
     // Indique si le véhicule est sorti de la simulation
     private boolean exited = false;
+    // Indique si le véhicule s'est fait TP
+    private boolean looped = false;
 
     // --- CONSTRUCTEUR PROTÉGÉ ---
     /**
@@ -94,6 +96,11 @@ public abstract class Vehicle implements Serializable {
     public boolean isExited() { return exited; }
     /** @param exited Définit si le véhicule a quitté la simulation. */
     public void setExited(boolean exited) { this.exited = exited; }
+
+    /** @return true si le véhicule vient d'être loop. */
+    public boolean isLooped() { return looped; }
+    /** @param looped Définit si le véhicule vient d'être loop. */
+    public void setLooped(boolean loop) { this.looped = loop; }
 
     // ⭐ NOUVEAU : Méthodes de conversion pour l'affichage (km/h) ⭐
     /** @return Vitesse actuelle convertie approximativement en kilomètres par heure. */

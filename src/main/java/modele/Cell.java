@@ -1,6 +1,7 @@
 package modele;
 
 import java.io.Serializable;
+import modele.rules.LooperRule;
 
 /**
  * Représente une cellule individuelle au sein de la grille de simulation.
@@ -13,6 +14,7 @@ public class Cell implements Serializable {
     private int y;
     private Vehicle vehiclePresent;
     private int maxSpeed;
+    private LooperRule looper;
     // Type de la cellule
     private CellType type;
 
@@ -29,6 +31,7 @@ public class Cell implements Serializable {
         this.y = y;
         this.vehiclePresent = null; // La case est vide au départ
         this.maxSpeed = 5;
+        this.looper = null;
         this.type = CellType.ROAD; // Route par défaut pour ne pas casser l'existant
     }
 
@@ -52,6 +55,17 @@ public class Cell implements Serializable {
     }
 
     /**
+     * Relie la case LOOPER avec ces information.
+     * @param loop Les informations du looper.
+    */
+    public void setLooper(LooperRule loop) { this.looper = loop; }
+    
+    /**
+    * @return Les informations liés à la case LOOPER.
+    */
+    public LooperRule getLooper() { return this.looper; }
+
+    /**
      * Permet aux règles de traiter les murs/herbes ou un véhicule existant comme un obstacle.
      * @return true si la cellule est occupée par un véhicule ou si c'est un mur/herbe, false sinon.
      */
@@ -60,7 +74,7 @@ public class Cell implements Serializable {
     }
     
     public boolean isExit() {
-        return this.type == CellType.EXIT;
+        return this.type == CellType.EXIT || this.type == CellType.LOOPER ;
     }
 
     /**
@@ -97,4 +111,5 @@ public class Cell implements Serializable {
 
     public int getX() { return x; }
     public int getY() { return y; }
+
 }
