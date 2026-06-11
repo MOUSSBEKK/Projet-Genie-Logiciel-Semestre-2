@@ -56,15 +56,20 @@ public class EntryRule implements Rule {
                         break;
                     case ENTRY:
                     default:
-                        // Comportement aléatoire d'origine pour la case "ENTRY" classique
+                        // Comportement basé sur le Baromètre VINCI Autoroutes
                         double behaviorRand = Math.random();
-                        if (behaviorRand < 0.15) {
+
+                        if (behaviorRand < 0.02) {
+                            // 2% de conducteurs "Fous" (0.00 à 0.02)
                             newV.setBehavior(Vehicle.Behavior.CRAZY);
-                        } else if (behaviorRand < 0.35) {
+                        } else if (behaviorRand < 0.10) {
+                            // 8% de conducteurs "Agressifs" (0.02 à 0.10)
                             newV.setBehavior(Vehicle.Behavior.AGRESSIVE);
-                        } else if (behaviorRand < 0.55) {
+                        } else if (behaviorRand < 0.25) {
+                            // 15% de conducteurs "Paniqués / Stressés" (0.10 à 0.25)
                             newV.setBehavior(Vehicle.Behavior.PANICKED);
                         } else {
+                            // 75% de conducteurs "Calmes" (0.25 à 1.00)
                             newV.setBehavior(Vehicle.Behavior.CALM);
                         }
                         break;
