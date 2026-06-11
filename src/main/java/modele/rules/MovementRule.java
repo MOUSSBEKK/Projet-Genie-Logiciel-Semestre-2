@@ -11,7 +11,6 @@ import modele.Vehicle;
  * et gère les annulations de changement de voie au cas où la voie cible s'avère occupée dans le futur.
  */
 public class MovementRule implements Rule {
-    
     /**
      * Applique la rège de mouvement final.
      * Enregistre la nouvelle position calculée du véhicule dans la grille physique de futur (nextGrid)
@@ -29,42 +28,66 @@ public class MovementRule implements Rule {
 
         Vehicle v = currentCell.getVehicle();
 
-        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
-        // On ne traite le véhicule que lorsque la boucle passe sur sa case avant.
+        // SÉCURITÉ VÉHICULES LONGS : On ne traite le véhicule que par sa tête
         if (v.getX() != x) return;
 
-        // 🛑 SÉCURITÉ SORTIE : Si le véhicule doit sortir, on ne le copie pas dans le futur
+        // SÉCURITÉ SORTIE : Si le véhicule est déjà marqué comme sorti, on s'arrête
         if (v.isExited()) return;
 
         int length = currentGrid.getLength();
-        int newX = x + v.getSpeed();
-        int targetLane = v.getY(); // La voie potentiellement modifiée par les règles de dépassement/rabattement
+        int targetLane = v.getY(); // Voie demandée (potentiellement modifiée par le changement de voie)
+        int requestedSpeed = v.getSpeed();
 
-        // 1. VÉRIFICATION DE SÉCURITÉ SUR TOUTE LA LONGUEUR (Dans la grille du futur)
+        // 1. VÉRIFICATION DU TRAJET SUR LA VOIE CIBLE
+        int safeDistance = 0;
         boolean collisionDetected = false;
-        for (int i = 0; i < v.getLength(); i++) {
-            // On calcule la position de chaque segment du corps (de l'avant vers l'arrière)
-            int bodyX = (newX - i + length) % length;
 
-            if (nextGrid.getCells()[targetLane][bodyX].isObstacle()) {
+        for (int d = 1; d <= requestedSpeed; d++) {
+            int checkX = (x + d) % length;
+
+            // Cas A : Obstacle (mur, herbe, voiture) -> On s'arrête AVANT la case
+            if (nextGrid.getCells()[targetLane][checkX].isObstacle()) {
                 collisionDetected = true;
                 break;
             }
-        }
 
-        // 2. GESTION DU CONFLIT DE VOIE
-        if (collisionDetected) {
-            // Si le changement de voie pose problème, on force le véhicule à rester sur sa voie d'origine
-            v.setY(y);
-            targetLane = y;
-            newX = (x + v.getSpeed()) % length; // Recalcul de la position de la tête sur la voie d'origine
-        }
-        for(int distanceToExit= x;distanceToExit<newX;distanceToExit++) {
-            if (nextGrid.getCells()[targetLane][distanceToExit].isExit()) {
-                newX=distanceToExit;
+            // La case est valide, on l'ajoute à la distance franchissable
+            safeDistance++;
+
+            // Cas B : Sortie (Exit) -> On s'arrête SUR la case (on ne va pas plus loin)
+            if (nextGrid.getCells()[targetLane][checkX].isExit()) {
                 break;
             }
         }
+
+        // 2. GESTION DU CONFLIT ET REPLI SÉCURISÉ SUR LA VOIE D'ORIGINE
+        if (collisionDetected) {
+            // Si le problème a eu lieu lors d'un changement de voie, on retourne sur la voie de départ
+            if (targetLane != y) {
+                v.setY(y);
+                targetLane = y;
+
+                // On recalcule entièrement le trajet disponible sur la voie d'origine
+                safeDistance = 0;
+                for (int d = 1; d <= requestedSpeed; d++) {
+                    int checkX = (x + d) % length;
+
+                    if (nextGrid.getCells()[targetLane][checkX].isObstacle()) {
+                        break;
+                    }
+
+                    safeDistance++;
+
+                    if (nextGrid.getCells()[targetLane][checkX].isExit()) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        // On applique la vitesse finale validée (bridée par un obstacle ou une sortie)
+        v.setSpeed(safeDistance);
+        int newX = (x + v.getSpeed()) % length;
 
         // 3. PLACEMENT DE TOUT LE CORPS DANS LA GRILLE DU FUTUR (nextGrid)
         for (int i = 0; i < v.getLength(); i++) {
@@ -72,7 +95,7 @@ public class MovementRule implements Rule {
             nextGrid.getCells()[targetLane][bodyX].setVehicle(v);
         }
 
-        // 4. MISE À JOUR DES COORDONNÉES LOGIQUES DU VÉHICULE
+        // 4. MISE À JOUR DES COORDONNÉES LOGIQUES
         v.setX(newX);
     }
 }
