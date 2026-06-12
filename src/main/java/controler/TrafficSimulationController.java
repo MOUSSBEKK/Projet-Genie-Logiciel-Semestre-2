@@ -38,9 +38,8 @@ public class TrafficSimulationController {
 
     // --- ATTRIBUTES FOR LOOPER ---
     private boolean placingLooperPair = false;
-    private int firstLooperX = -1;
-    private int firstLooperY = -1;
     private boolean timePaused = false;
+    private int numNextLoop = 0;
 
     // --- CONSTRUCTOR ---
     /**
@@ -126,8 +125,8 @@ public class TrafficSimulationController {
                         setPaused(true);
                         this.placingLooperPair=true;
                         
-                        this.firstLooperX = pos;
-                        this.firstLooperY = lane;
+                        grid.getLoopCouples()[numNextLoop].setXloop1(pos);
+                        grid.getLoopCouples()[numNextLoop].setYloop1(lane);
                         
                         grid.getCells()[lane][pos].setType(modele.CellType.LOOPER);
                     }
@@ -135,7 +134,7 @@ public class TrafficSimulationController {
                         if(lane!=firstLooperY || pos!=firstLooperX){
                             grid.getCells()[lane][pos].setType(CellType.LOOPER);
                             
-                            LooperRule l1 = new LooperRule();
+                        
                             l1.setXotherLooper(pos);
                             l1.setYotherLooper(lane);
                             grid.getCells()[firstLooperY][firstLooperX].setLooper(l1);;

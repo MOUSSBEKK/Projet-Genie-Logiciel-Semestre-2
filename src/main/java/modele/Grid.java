@@ -12,6 +12,7 @@ public class Grid implements Serializable {
     private int length;       // Longueur de la route
     private int laneCount;    // Nombre de voies
     private Cell[][] cells;   // La matrice (Automate cellulaire)
+    private LoopCouple[] coupleLoop; //tableau de tout les looper
 
     /**
      * Initialise une nouvelle grille avec une longueur et un nombre de voies donnés.
@@ -25,6 +26,7 @@ public class Grid implements Serializable {
         this.laneCount = laneCount;
         // Initialisation du tableau 2D [Voies][Longueur]
         this.cells = new Cell[laneCount][length];
+        this.coupleLoop = new LoopCouple[];
         reset(); // On remplit la grille de cellules vides
     }
     public int getLanes(){
@@ -48,6 +50,9 @@ public class Grid implements Serializable {
         this.cells = cells;
     }
 
+    public LoopCouple[] getLoopCouples() {
+        return coupleLoop;
+    }
 
     public void placeCar(int lane, int pos, int speed) {
         if (isValidPosition(lane, pos)) {

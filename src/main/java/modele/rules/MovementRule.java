@@ -74,6 +74,5 @@ public class MovementRule implements Rule {
 
         // 4. MISE À JOUR DES COORDONNÉES LOGIQUES DU VÉHICULE
         v.setX(newX);
-        //v.setLooped(false);
     }
 }

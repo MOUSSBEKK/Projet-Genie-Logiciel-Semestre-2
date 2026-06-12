@@ -2,8 +2,6 @@ package modele.rules;
 import modele.*;
 
 public class LooperRule implements Rule{
-    private int xOtherLoop;
-    private int yOtherLoop;
 
     /**
      * Identifie si un véhicule est sur une case de Looper.
@@ -16,7 +14,7 @@ public class LooperRule implements Rule{
      */
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y){
         Cell cell = currentGrid.getCells()[y][x];
-
+/*
         // Si la cellule est un loop et contient un véhicule
         if (cell.getType() == CellType.LOOPER && cell.isVehicle()) {
             Vehicle v = cell.getVehicle();
@@ -25,40 +23,16 @@ public class LooperRule implements Rule{
             if (v.isLooped()) return;
             this.xOtherLoop = cell.getLooper().getXotherLooper();
             this.yOtherLoop = cell.getLooper().getYotherLooper();
-            System.out.println(xOtherLoop);
-            System.out.println(yOtherLoop);
+            System.out.println(this.xOtherLoop);
+            System.out.println(this.yOtherLoop);
             Cell nextCell = currentGrid.getCells()[this.yOtherLoop][this.xOtherLoop];
             if(nextCell.isVehicle()) return;
             currentGrid.removeCar(y,x);
             nextCell.setVehicle(v);
             v.setX(this.xOtherLoop);
             v.setY(this.yOtherLoop);
-            //v.setLooped(true);
-            
+            v.setLooped(true);            
         }
+*/
     }
-
-
-    /**
-     * Definie le x du looper jumeaux
-     * @param x Le x de son looper jumeaux.
-     */
-    public void setXotherLooper(int x){ this.xOtherLoop = x;}
-
-    /**
-     * Definie le y du looper jumeaux
-     * @param y Le y de son looper jumeaux.
-     */
-    public void setYotherLooper(int y){ this.yOtherLoop = y;}
-
-    /**
-     * @return Le x du looper jumeaux.
-     */
-    public int getXotherLooper() { return this.xOtherLoop; }
-
-    /**
-     * @return Le y du looper jumeaux.
-     */
-    public int getYotherLooper() { return this.yOtherLoop; }
-    
 }
