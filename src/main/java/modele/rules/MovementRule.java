@@ -3,6 +3,7 @@ package modele.rules;
 import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
+import modele.CellType;
 
 /**
  * Rule managing the actual movement of vehicles on the grid.
@@ -90,8 +91,16 @@ public class MovementRule implements Rule {
         int newX = (x + v.getSpeed()) % length;
 
         // 3. PLACEMENT OF THE ENTIRE BODY IN THE FUTURE GRID (nextGrid)
+
         for (int i = 0; i < v.getLength(); i++) {
-            int bodyX = (newX - i + length) % length;
+            
+            int bodyX = (newX - i + length)%length;
+            if(bodyX>length && nextGrid.getCells()[targetLane][length-1].getType() == CellType.EXIT){
+                bodyX = length-1;
+            }
+            else{
+                bodyX = bodyX %length;
+            }
             nextGrid.getCells()[targetLane][bodyX].setVehicle(v);
         }
 
