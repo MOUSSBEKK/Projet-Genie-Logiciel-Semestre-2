@@ -8,13 +8,35 @@ import javafx.scene.layout.VBox;
 import modele.Grid;
 import modele.Simulation;
 
+/**
+ * A custom control panel component that extends {@link ScrollPane}.
+ * This toolbar contains drawing editor utilities (toggle buttons for vehicles and road cells)
+ * as well as environment control hooks (simulation variables, engine speeds, and actions).
+ * <p>
+ * It acts purely as a View layout container within the MVC architecture, delegating
+ * operational behaviors to callbacks or directly to the controller layer.
+ * </p>
+ * * @author YourName
+ * @version 1.2
+ */
 public class SimulationToolbar extends ScrollPane {
 
+    /**
+     * Constructs and initializes the layout, styling, drawing tool toggles, and parameter sliders.
+     *
+     * @param controller   the central controller running the simulation lifecycle loop
+     * @param simulation   the active simulation model state wrapper
+     * @param grid         the layout board model tracking spatial configurations
+     * @param onReturnMenu a callback task triggered when returning to the landing view
+     * @param onResize     a callback task triggered when requesting a workspace dimension update
+     */
     public SimulationToolbar(TrafficSimulationController controller, Simulation simulation, Grid grid, Runnable onReturnMenu, Runnable onResize) {
+        // Vertical container hosting both the tools row and the controls row
         VBox toolbar = new VBox(10);
         toolbar.setAlignment(Pos.CENTER);
         toolbar.setStyle("-fx-padding: 15px; -fx-background-color: #1A252F;");
 
+        // Self-configure ScrollPane attributes to ensure horizontal layout flexibility
         this.setFitToWidth(true);
         this.setFitToHeight(false);
         this.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -23,27 +45,34 @@ public class SimulationToolbar extends ScrollPane {
         this.setPrefHeight(120);
         this.setStyle("-fx-background: #1A252F; -fx-background-color: #1A252F; -fx-border-color: transparent;");
 
-        // --- OUTILS DE DESSIN ---
+        // --- DRAWING TOOLBAR ---
         ToggleGroup toolGroup = new ToggleGroup();
         HBox toolRow = new HBox(12);
         toolRow.setAlignment(Pos.CENTER_LEFT);
 
+        // List of all accessible item types for placement/manipulation
         String[] tools = {"CAR","TRUCK","BUS","ERASE","ROAD","GRASS","WALL","ENTRY","ENTRY_AGRESSIVE","ENTRY_CALM","ENTRY_PANICKED","ENTRY_CRAZY","EXIT"};
 
+        // Programmatically generate individual tool selection toggles
         for (String tool : tools) {
             ToggleButton btn = new ToggleButton(tool);
             btn.setToggleGroup(toolGroup);
             btn.setStyle("-fx-font-weight: bold; -fx-padding: 8px 15px; -fx-cursor: hand;");
+
+            // Default select the CAR tool upon entry
             if ("CAR".equals(tool)) btn.setSelected(true);
+
+            // Notify the controller of drawing strategy mutations
             btn.setOnAction(e -> controller.setCurrentTool(tool));
             toolRow.getChildren().add(btn);
         }
         toolbar.getChildren().add(toolRow);
 
-        // --- SLIDERS ET BOUTONS ---
+        // --- VARIABLE SLIDERS & CORE UTILITIES ---
         HBox controlRow = new HBox(12);
         controlRow.setAlignment(Pos.CENTER_LEFT);
 
+        // Slider 1: Random deceleration braking threshold probability
         Label probaLabel = new Label("Braking: 20%");
         probaLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 5px 0 15px;");
         Slider probaSlider = new Slider(0.0, 1.0, 0.2);
@@ -55,6 +84,7 @@ public class SimulationToolbar extends ScrollPane {
             probaLabel.setText(String.format("Braking: %.0f%%", proba * 100));
         });
 
+        // Slider 2: Entry point vehicle spawn rate percentage
         Label spawnLabel = new Label("Spawn: 10%");
         spawnLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 5px 0 15px;");
         Slider spawnSlider = new Slider(0.0, 1.0, 0.1);
@@ -66,7 +96,7 @@ public class SimulationToolbar extends ScrollPane {
             spawnLabel.setText(String.format("Spawn: %.0f%%", taux * 100));
         });
 
-        // NOUVEAU SLIDER (Ajout de ton ami)
+        // Slider 3: Target processing loops execution frame rate limit (FPS)
         Label speedLabel = new Label("Speed: 5 FPS");
         speedLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 5px 0 15px;");
         Slider speedSlider = new Slider(1.0, 60.0, 5.0);
@@ -78,6 +108,7 @@ public class SimulationToolbar extends ScrollPane {
             speedLabel.setText(String.format("Speed: %02d FPS", (int) fps));
         });
 
+        // --- TRANSACTION AND CONTROL ACTION BUTTONS ---
         Button btnPause = createStyledButton("Pause / Play", "#E67E22");
         btnPause.setOnAction(e -> controller.setPaused(!controller.isPaused()));
 
@@ -93,12 +124,20 @@ public class SimulationToolbar extends ScrollPane {
         Button btnResize = createStyledButton("Dimensions", "#9B59B6");
         btnResize.setOnAction(e -> onResize.run());
 
+        // Assemble the final utility control structure hierarchy
         controlRow.getChildren().addAll(probaLabel, probaSlider, spawnLabel, spawnSlider, speedLabel, speedSlider, btnPause, btnStep, btnSave, btnMenu, btnResize);
         toolbar.getChildren().add(controlRow);
 
         this.setContent(toolbar);
     }
 
+    /**
+     * Factory method intended to simplify explicit theme coloring on uniform control actions.
+     *
+     * @param text     the label text displayed on the surface of the button
+     * @param colorHex a hex color token defining the -fx-base style attribute
+     * @return a stylized JavaFX {@link Button} instance
+     */
     private Button createStyledButton(String text, String colorHex) {
         Button btn = new Button(text);
         btn.setStyle("-fx-base: " + colorHex + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");

@@ -5,41 +5,49 @@ import javafx.scene.layout.GridPane;
 import java.util.Optional;
 
 /**
- * Boîte de dialogue permettant à l'utilisateur de configurer
- * les dimensions initiales de la simulation.
+ * Dialog window that allows the user to configure the initial dimensions
+ * of the simulation grid before creation or during a resizing operation.
+ * * It encapsulates the input form components and converts the user selections
+ * into structured integer data.
+ * * @author YourName
+ * @version 1.1
  */
 public class SimulationConfigDialog {
 
     /**
-     * Affiche la boîte de dialogue et attend la réponse de l'utilisateur.
-     * @return Un Optional contenant un tableau {longueur, voies} si validé, sinon vide.
+     * Displays the configuration dialog modal and blocks execution until the user responds.
+     * Extracts the raw horizontal and vertical cell counts specified within the inputs.
+     *
+     * @return an {@link Optional} containing an integer array formatted as {length, lanes}
+     * if confirmed by the user; otherwise, an empty {@link Optional}.
      */
     public static Optional<int[]> show() {
         Dialog<int[]> dialog = new Dialog<>();
-        dialog.setTitle("Nouvelle Simulation");
-        dialog.setHeaderText("Configurez les dimensions de la grille de trafic");
+        dialog.setTitle("New Simulation");
+        dialog.setHeaderText("Configure the traffic grid dimensions");
 
-        // Boutons
-        ButtonType validerButtonType = new ButtonType("Créer", ButtonBar.ButtonData.OK_DONE);
+        // Define and append custom operational buttons to the dialog pane
+        ButtonType validerButtonType = new ButtonType("Create", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(validerButtonType, ButtonType.CANCEL);
 
-        // Mise en page du formulaire
+        // Configure the inner form layout geometry
         GridPane gridPane = new GridPane();
         gridPane.setHgap(10);
         gridPane.setVgap(10);
 
-        // Spinners avec (min, max, defaut)
+        // Instantiate numerical spinners with bounds formatted as: (min, max, default)
         Spinner<Integer> lengthSpinner = new Spinner<>(10, 200, 50);
         Spinner<Integer> lanesSpinner = new Spinner<>(1, 10, 3);
 
-        gridPane.add(new Label("Longueur de la route (cases) :"), 0, 0);
+        // Populate the layout grid with descriptive labels and corresponding inputs
+        gridPane.add(new Label("Road length (cells):"), 0, 0);
         gridPane.add(lengthSpinner, 1, 0);
-        gridPane.add(new Label("Nombre de voies :"), 0, 1);
+        gridPane.add(new Label("Number of lanes:"), 0, 1);
         gridPane.add(lanesSpinner, 1, 1);
 
         dialog.getDialogPane().setContent(gridPane);
 
-        // Conversion du résultat au clic sur "Créer"
+        // Map and convert the input states into the target result structure upon confirmation
         dialog.setResultConverter(dialogButton -> {
             if (dialogButton == validerButtonType) {
                 return new int[]{lengthSpinner.getValue(), lanesSpinner.getValue()};
@@ -47,7 +55,7 @@ public class SimulationConfigDialog {
             return null;
         });
 
-        // showAndWait() bloque l'exécution jusqu'à ce que l'utilisateur ferme la fenêtre
+        // Prompt the modal window and pause application lifecycle thread until dismissed
         return dialog.showAndWait();
     }
 }
