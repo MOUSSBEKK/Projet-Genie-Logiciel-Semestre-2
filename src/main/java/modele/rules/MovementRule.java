@@ -3,6 +3,7 @@ package modele.rules;
 import modele.Cell;
 import modele.Grid;
 import modele.Vehicle;
+import modele.CellType;
 
 /**
  * Règle gérant le déplacement effectif des véhicules sur la grille.
@@ -87,11 +88,17 @@ public class MovementRule implements Rule {
 
         // On applique la vitesse finale validée (bridée par un obstacle ou une sortie)
         v.setSpeed(safeDistance);
-        int newX = (x + v.getSpeed()) % length;
-
+        int newX = (x + v.getSpeed()) %length;
         // 3. PLACEMENT DE TOUT LE CORPS DANS LA GRILLE DU FUTUR (nextGrid)
         for (int i = 0; i < v.getLength(); i++) {
-            int bodyX = (newX - i + length) % length;
+            
+            int bodyX = (newX - i + length)%length;
+            if(bodyX>length && nextGrid.getCells()[targetLane][length-1].getType() == CellType.EXIT){
+                bodyX = length-1;
+            }
+            else{
+                bodyX = bodyX %length;
+            }
             nextGrid.getCells()[targetLane][bodyX].setVehicle(v);
         }
 
