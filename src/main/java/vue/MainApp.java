@@ -14,12 +14,14 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.ScrollPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import modele.CellType;
 import modele.Grid;
 import modele.Simulation;
 import modele.SimulationSaver;
+
 
 import java.io.File;
 import java.util.List;
@@ -140,12 +142,28 @@ public class MainApp extends Application {
         controller.getStatsView().setPrefWidth(400);
 
         // Barre d'outils
-        HBox toolbar = new HBox(12);
+        VBox toolbar = new VBox(10);
         toolbar.setAlignment(Pos.CENTER);
         toolbar.setStyle("-fx-padding: 15px; -fx-background-color: #1A252F;");
 
+        ScrollPane toolbarScroll = new ScrollPane(toolbar);
+
+        toolbarScroll.setFitToWidth(true);
+        toolbarScroll.setFitToHeight(false);
+
+        toolbarScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        toolbarScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
+        toolbarScroll.setPannable(true);
+        toolbarScroll.setPrefHeight(120); // à ajuster selon vos besoin
+        toolbarScroll.setStyle( "-fx-background: #1A252F;" + "-fx-background-color: #1A252F;" + "-fx-border-color: transparent;");
+
         ToggleGroup toolGroup = new ToggleGroup();
-        String[] tools = {"CAR", "TRUCK", "BUS", "ERASE", "ROAD", "GRASS", "WALL", "ENTRY", "ENTRY_AGRESSIVE", "ENTRY_CALM", "ENTRY_PANICKED", "ENTRY_CRAZY", "EXIT"};
+
+        HBox toolRow = new HBox(12);
+        toolRow.setAlignment(Pos.CENTER_LEFT);
+
+        String[] tools = {"CAR","TRUCK","BUS","ERASE","ROAD","GRASS","WALL","ENTRY","ENTRY_AGRESSIVE","ENTRY_CALM","ENTRY_PANICKED","ENTRY_CRAZY","EXIT"};
 
         for (String tool : tools) {
             ToggleButton btn = new ToggleButton(tool);
@@ -155,8 +173,9 @@ public class MainApp extends Application {
                 btn.setSelected(true);
             }
             btn.setOnAction(e -> controller.setCurrentTool(tool));
-            toolbar.getChildren().add(btn);
+            toolRow.getChildren().add(btn);
         }
+        toolbar.getChildren().add(toolRow);
 
         // Réglage du freinage
         Label probaLabel = new Label("Freinage : 20%");
@@ -228,8 +247,13 @@ public class MainApp extends Application {
         });
 
 
-        toolbar.getChildren().addAll(probaLabel, probaSlider, spawnLabel, spawnSlider, btnPause, btnStep, btnSave, btnMenu);
-        root.setBottom(toolbar);
+        HBox controlRow = new HBox(12);
+        controlRow.setAlignment(Pos.CENTER_LEFT);
+
+        controlRow.getChildren().addAll(probaLabel,probaSlider,spawnLabel,spawnSlider,btnPause,btnStep,btnSave,btnMenu);
+
+        toolbar.getChildren().add(controlRow);
+        root.setBottom(toolbarScroll);
 
 
         Scene simScene = new Scene(root);
