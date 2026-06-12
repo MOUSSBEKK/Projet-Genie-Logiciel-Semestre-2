@@ -36,10 +36,6 @@ public class Grid implements Serializable {
         return length;
     }
 
-    public void setLength(int length) {
-        this.length = length;
-    }
-
     public Cell[][] getCells() {
         return cells;
     }
@@ -101,6 +97,54 @@ public class Grid implements Serializable {
                 }
             }
         }
+    }
+
+    /**
+     * Redimensionne dynamiquement la grille à de nouvelles dimensions.
+     * Copie l'ancien contenu dans la limite des nouvelles dimensions.
+     * Les nouvelles cases créées sont initialisées par défaut en herbe (GRASS).
+     *
+     * @param newLength La nouvelle longueur.
+     * @param newLaneCount Le nouveau nombre de voies.
+     */
+    public void resize(int newLength, int newLaneCount) {
+        // 1. Création de la nouvelle matrice
+        Cell[][] newCells = new Cell[newLaneCount][newLength];
+
+        // 2. Initialisation de la nouvelle matrice (Herbe par défaut)
+        for (int l = 0; l < newLaneCount; l++) {
+            for (int p = 0; p < newLength; p++) {
+                newCells[l][p] = new Cell(p, l);
+                newCells[l][p].setType(CellType.GRASS); // Tout est de l'herbe par défaut
+            }
+        }
+
+        // 3. Copie des anciennes cellules existantes (uniquement ce qui rentre)
+        int minLanes = Math.min(this.laneCount, newLaneCount);
+        int minLength = Math.min(this.length, newLength);
+
+        for (int l = 0; l < minLanes; l++) {
+            for (int p = 0; p < minLength; p++) {
+                Cell oldCell = this.cells[l][p];
+
+                // On conserve le type de décor
+                newCells[l][p].setType(oldCell.getType());
+
+                // On conserve le véhicule s'il y en a un et s'il rentre entièrement
+                if (oldCell.isVehicle()) {
+                    Vehicle v = oldCell.getVehicle();
+                    // Sécurité : Si le véhicule dépasse à cause du rétrécissement, on ne le remet pas
+                    if (v.getX() < newLength && v.getY() < newLaneCount) {
+                        newCells[l][p].setVehicle(v);
+                    }
+                }
+            }
+        }
+
+        // 4. Mise à jour des attributs de la grille
+        this.length = newLength;
+        this.laneCount = newLaneCount;
+        this.cells = newCells;
     }
 
     // --- UTILITAIRES ---

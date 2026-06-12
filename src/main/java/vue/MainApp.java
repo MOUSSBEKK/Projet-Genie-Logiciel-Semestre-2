@@ -248,9 +248,39 @@ public class MainApp extends Application {
             showMainMenu();
         });
 
+        Button btnResize = new Button("Dimensions");
+        btnResize.setStyle("-fx-base: #9B59B6; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+        btnResize.setOnAction(e -> {
+            boolean wasPaused = controller.isPaused();
+            controller.setPaused(true); // On met en pause par sécurité
+
+            // On réutilise la boîte de dialogue
+            SimulationConfigDialog.show().ifPresent(dimensions -> {
+                int newLength = dimensions[0];
+                int newLanes = dimensions[1];
+
+                // 1. Redimensionner le modèle Grid
+                grid.resize(newLength, newLanes);
+
+                // 2. Recréer la vue Canvas avec les nouvelles dimensions
+                TrafficCanvasView newView = new TrafficCanvasView(newLength, newLanes, cellSize, theme);
+
+                // 3. Mettre à jour le ScrollPane au centre de l'écran
+                javafx.scene.layout.StackPane resizeContainer = new javafx.scene.layout.StackPane(newView);
+                resizeContainer.setAlignment(Pos.CENTER);
+                resizeContainer.setStyle("-fx-background-color: #34495E;");
+
+                canvasScrollPane.setContent(resizeContainer);
+
+                // 4. Arrêter l'ancien contrôleur et relancer proprement le triplet MVC
+                controller.stop();
+                launchSimulation(grid, newLength, newLanes);
+            });
+        });
+
         HBox controlRow = new HBox(12);
         controlRow.setAlignment(Pos.CENTER_LEFT);
-        controlRow.getChildren().addAll(probaLabel, probaSlider, spawnLabel, spawnSlider, btnPause, btnStep, btnSave, btnMenu);
+        controlRow.getChildren().addAll(probaLabel, probaSlider, spawnLabel, spawnSlider, btnPause, btnStep, btnSave, btnMenu, btnResize);
 
         toolbar.getChildren().add(controlRow);
         root.setBottom(toolbarScroll);
