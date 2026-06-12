@@ -29,14 +29,21 @@ public class EntryRule implements Rule {
             // 2. ⭐ MODIFIÉ : Utilisation du taux dynamique au lieu de 0.10
             if (Math.random() < tauxApparition) {
 
-                // 3. Typologie du véhicule (Voiture, Camion, Bus) - inchangé
+
+                // 3. Typologie du véhicule (Voiture, Camion, Bus)
                 double typeRand = Math.random();
                 Vehicle newV;
-                if (typeRand < 0.70) {
+
+                // 92% de chances de générer une voiture (VP + Utilitaires)
+                if (typeRand < 0.92) {
                     newV = new Car(x, y, 1);
-                } else if (typeRand < 0.85) {
+                }
+              // 7% de chances de générer un camion (entre 0.92 et 0.99)
+                else if (typeRand < 0.99) {
                     newV = new Truck(x, y, 1);
-                } else {
+                }
+                // 1% de chances de générer un bus (entre 0.99 et 1.0)
+                else {
                     newV = new Bus(x, y, 1);
                 }
 
