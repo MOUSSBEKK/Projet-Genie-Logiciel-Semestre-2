@@ -36,7 +36,7 @@ public class TrafficSimulationController {
     private int lastPaintedPos = -1;
 
     // Logical interval: 200 ms (5 frames par seconde pour la mise à jour logique)
-    private final double updateIntervalNanos = 200_000_000;
+    private double updateIntervalNanos = 200_000_000;
 
     // --- CONSTRUCTOR ---
     public TrafficSimulationController(Simulation simulation, Grid grid, TrafficCanvasView view, double cellSize) {
@@ -174,6 +174,17 @@ public class TrafficSimulationController {
             }
         };
     }
+
+    /**
+     * Adjusts the simulation speed by modifying the time between each tick.
+     * @param fps The desired number of frames (ticks) per second.
+     */
+    public void setSpeedFPS(double fps) {
+        // 1 second = 1,000,000,000 nanoseconds
+        this.updateIntervalNanos = 1_000_000_000.0 / fps;
+    }
+
+
 
     public void start() { gameLoop.start(); }
     public void stop() { gameLoop.stop(); }
