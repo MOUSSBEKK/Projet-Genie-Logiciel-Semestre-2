@@ -3,53 +3,53 @@ package modele;
 import java.io.Serializable;
 
 /**
- * Classe abstraite représentant un véhicule générique dans la simulation de trafic.
- * Un véhicule possède des propriétés physiques (position, vitesse, taille, accélération),
- * un comportement psychologique (calme, distrait, etc.) et un état (en bon état, arrêté).
+ * Abstract class representing a generic vehicle in the traffic simulation.
+ * A vehicle has physical properties (position, speed, size, acceleration),
+ * a psychological behavior (calm, distracted, etc.), and a state (in good condition, stopped).
  */
 public abstract class Vehicle implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    // --- ÉNUMÉRATIONS ---
+    // --- ENUMERATIONS ---
     /**
-     * Définit le comportement psychologique du conducteur du véhicule.
-     * Influence potentiellement les règles de mouvement et de randomisation.
+     * Defines the psychological behavior of the vehicle's driver.
+     * Potentially influences movement and randomization rules.
      */
     public enum Behavior { CALM, DISTRACTED, PANICKED, CRAZY, AGRESSIVE }
     
     /**
-     * Définit l'état matériel ou l'état de mouvement actuel du véhicule.
+     * Defines the current mechanical or movement state of the vehicle.
      */
     public enum VehicleState { GOOD_CONDITION, STOPPED }
 
-    // --- CONSTANTES PHYSIQUES ---
-    /** 1 case/seconde = 7.5 m/s = 27 km/h environ (selon l'échelle de votre simulation) */
+    // --- PHYSICAL CONSTANTS ---
+    /** 1 cell/second = 7.5 m/s = approximately 27 km/h (depending on your simulation scale) */
     private static final int KMH_PER_SPEED_UNIT = 27;
 
-    // --- ATTRIBUTS DE BASE ---
+    // --- BASE ATTRIBUTES ---
     private int x;
     private int y;
     private int speed;
-    private int length; // 1 pour voiture, 2 pour camion, 3 pour bus
+    private int length; // 1 for car, 2 for truck, 3 for bus
 
-    // --- ATTRIBUTS AVANCÉS (Physique & Psychologie) ---
+    // --- ADVANCED ATTRIBUTES (Physics & Psychology) ---
     private int maxSpeed;
     private int acceleration;
     private Behavior behavior;
     private VehicleState state;
-    // Indique si le véhicule est sorti de la simulation
+    // Indicates if the vehicle has exited the simulation
     private boolean exited = false;
 
-    // --- CONSTRUCTEUR PROTÉGÉ ---
+    // --- PROTECTED CONSTRUCTOR ---
     /**
-     * Constructeur protégé appelé par les classes filles pour initialiser le véhicule.
+     * Protected constructor called by child classes to initialize the vehicle.
      *
-     * @param x            La coordonnée longitudinale (position sur la voie) initiale.
-     * @param y            La coordonnée latérale (numéro de voie) initiale.
-     * @param speed        La vitesse initiale du véhicule.
-     * @param length       La taille (en cellules) occupée par ce véhicule.
-     * @param maxSpeed     La vitesse maximale atteignable.
-     * @param acceleration La capacité d'accélération (cellules part tick).
+     * @param x            The initial longitudinal coordinate (position on the lane).
+     * @param y            The initial lateral coordinate (lane number).
+     * @param speed        The initial speed of the vehicle.
+     * @param length       The size (in cells) occupied by this vehicle.
+     * @param maxSpeed     The maximum achievable speed.
+     * @param acceleration The acceleration capacity (cells per tick).
      */
     protected Vehicle(int x, int y, int speed, int length, int maxSpeed, int acceleration) {
         this.x = x;
@@ -63,23 +63,23 @@ public abstract class Vehicle implements Serializable {
     }
 
 
-    // --- GETTERS & SETTERS (Position et Vitesse) ---
-    /** @return La position X du véhicule (case sur la voie). */
+    // --- GETTERS & SETTERS (Position and Speed) ---
+    /** @return The X position of the vehicle (cell on the lane). */
     public int getX() { return x; }
-    /** @param x Définit la position X. */
+    /** @param x Sets the X position. */
     public void setX(int x) { this.x = x; }
 
-    /** @return La position Y du véhicule (numéro de la voie). */
+    /** @return The Y position of the vehicle (lane number). */
     public int getY() { return y; }
-    /** @param y Définit la position Y. */
+    /** @param y Sets the Y position. */
     public void setY(int y) { this.y = y; }
 
-    /** @return La vitesse courante du véhicule. */
+    /** @return The current speed of the vehicle. */
     public int getSpeed() { return speed; }
     /**
-     * Définit la vitesse courante. Met également à jour l'état du véhicule
-     * vers STOPPED s'il est immobilisé, ou GOOD_CONDITION s'il repart.
-     * @param speed La nouvelle vitesse.
+     * Sets the current speed. Also updates the vehicle state
+     * to STOPPED if immobilized, or GOOD_CONDITION if it moves again.
+     * @param speed The new speed.
      */
     public void setSpeed(int speed) {
         this.speed = speed;
@@ -90,45 +90,45 @@ public abstract class Vehicle implements Serializable {
         }
     }
     
-    /** @return true si le véhicule est sorti de la simulation. */
+    /** @return true if the vehicle has exited the simulation. */
     public boolean isExited() { return exited; }
-    /** @param exited Définit si le véhicule a quitté la simulation. */
+    /** @param exited Sets whether the vehicle has left the simulation. */
     public void setExited(boolean exited) { this.exited = exited; }
 
-    // ⭐ NOUVEAU : Méthodes de conversion pour l'affichage (km/h) ⭐
-    /** @return Vitesse actuelle convertie approximativement en kilomètres par heure. */
+    // ⭐ NEW: Conversion methods for display (km/h) ⭐
+    /** @return Current speed converted approximately into kilometers per hour. */
     public int getSpeedKmh() {
         return speed * KMH_PER_SPEED_UNIT;
     }
 
-    /** @return Vitesse maximale convertie approximativement en kilomètres par heure. */
+    /** @return Maximum speed converted approximately into kilometers per hour. */
     public int getMaxSpeedKmh() {
         return maxSpeed * KMH_PER_SPEED_UNIT;
     }
 
-    // --- GETTERS & SETTERS (Attributs physiques) ---
-    /** @return La vitesse maximale que peut atteindre ce véhicule. */
+    // --- GETTERS & SETTERS (Physical attributes) ---
+    /** @return The maximum speed this vehicle can reach. */
     public int getMaxSpeed() { return maxSpeed; }
-    /** @param maxSpeed Définit la vitesse maximale. */
+    /** @param maxSpeed Sets the maximum speed. */
     public void setMaxSpeed(int maxSpeed) { this.maxSpeed = maxSpeed; }
 
-    /** @return La capacité d'accélération par tour du véhicule. */
+    /** @return The acceleration capacity per turn of the vehicle. */
     public int getAcceleration() { return acceleration; }
-    /** @param acceleration Définit la capacité d'accélération. */
+    /** @param acceleration Sets the acceleration capacity. */
     public void setAcceleration(int acceleration) { this.acceleration = acceleration; }
 
-    // --- GETTERS & SETTERS (Comportement & État) ---
-    /** @return Le comportement défini (CALM, DISTRACTED, etc.). */
+    // --- GETTERS & SETTERS (Behavior & State) ---
+    /** @return The defined behavior (CALM, DISTRACTED, etc.). */
     public Behavior getBehavior() { return behavior; }
-    /** @param behavior Change le comportement psychologique. */
+    /** @param behavior Changes the psychological behavior. */
     public void setBehavior(Behavior behavior) { this.behavior = behavior; }
 
-    /** @return L'état du véhicule (GOOD_CONDITION, STOPPED, etc.). */
+    /** @return The state of the vehicle (GOOD_CONDITION, STOPPED, etc.). */
     public VehicleState getState() { return state; }
-    /** @param state Met à jour l'état matériel/mouvement. */
+    /** @param state Updates the mechanical/movement state. */
     public void setState(VehicleState state) { this.state = state; }
 
-    /** @return La taille du véhicule sur la grille en nombre de cases. */
+    /** @return The size of the vehicle on the grid in number of cells. */
     public int getLength() {
         return length;
     }

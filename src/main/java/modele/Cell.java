@@ -3,9 +3,9 @@ package modele;
 import java.io.Serializable;
 
 /**
- * Représente une cellule individuelle au sein de la grille de simulation.
- * Une cellule possède des coordonnées (x,y), peut contenir un véhicule,
- * et est d'un certain type (ex: route, mur, herbe).
+ * Represents an individual cell within the simulation grid.
+ * A cell has coordinates (x,y), can contain a vehicle,
+ * and is of a certain type (e.g., road, wall, grass).
  */
 public class Cell implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -13,47 +13,47 @@ public class Cell implements Serializable {
     private int y;
     private Vehicle vehiclePresent;
     private int maxSpeed;
-    // Type de la cellule
+    // Cell type
     private CellType type;
 
     /**
-     * Crée une nouvelle cellule aux coordonnées données.
-     * Par défaut, la cellule est vide, sa vitesse maximale par défaut est 5,
-     * et son type est {@link CellType#ROAD}.
+     * Creates a new cell at the given coordinates.
+     * By default, the cell is empty, its default maximum speed is 5,
+     * and its type is {@link CellType#ROAD}.
      *
-     * @param x La coordonnée longitudinale (position sur la voie).
-     * @param y La coordonnée latérale (numéro de voie).
+     * @param x The longitudinal coordinate (position on the lane).
+     * @param y The lateral coordinate (lane number).
      */
     public Cell(int x, int y) {
         this.x = x;
         this.y = y;
-        this.vehiclePresent = null; // La case est vide au départ
+        this.vehiclePresent = null; // The cell is empty at the start
         this.maxSpeed = 5;
-        this.type = CellType.ROAD; // Route par défaut pour ne pas casser l'existant
+        this.type = CellType.ROAD; // Default road so as not to break existing code
     }
 
     /**
-     * @return Le type de la cellule (route, herbe, etc.).
+     * @return The type of the cell (road, grass, etc.).
      */
     public CellType getType() { return type; }
 
     /**
-     * Modifie le type de la cellule.
-     * @param type Le nouveau type de la cellule.
+     * Modifies the type of the cell.
+     * @param type The new type of the cell.
      */
     public void setType(CellType type) { this.type = type; }
 
     /**
-     * Indique si un véhicule est actuellement présent sur cette cellule.
-     * @return true si un véhicule est présent, false sinon.
+     * Indicates whether a vehicle is currently present on this cell.
+     * @return true if a vehicle is present, false otherwise.
      */
     public boolean isVehicle() {
         return this.vehiclePresent != null;
     }
 
     /**
-     * Permet aux règles de traiter les murs/herbes ou un véhicule existant comme un obstacle.
-     * @return true si la cellule est occupée par un véhicule ou si c'est un mur/herbe, false sinon.
+     * Allows rules to treat walls/grass or an existing vehicle as an obstacle.
+     * @return true if the cell is occupied by a vehicle or if it is a wall/grass, false otherwise.
      */
     public boolean isObstacle() {
         return this.isVehicle() || this.type == CellType.WALL || this.type == CellType.GRASS;
@@ -64,23 +64,23 @@ public class Cell implements Serializable {
     }
 
     /**
-     * Place un véhicule sur cette cellule.
-     * @param v Le véhicule à placer.
+     * Places a vehicle on this cell.
+     * @param v The vehicle to place.
      */
     public void setVehicle(Vehicle v) {
         this.vehiclePresent = v;
     }
 
     /**
-     * @return Le véhicule actuellement présent sur la cellule, ou null si elle est vide.
+     * @return The vehicle currently present on the cell, or null if it is empty.
      */
     public Vehicle getVehicle() {
         return this.vehiclePresent;
     }
 
     /**
-     * Retourne la vitesse du véhicule présent sur la cellule.
-     * @return La vitesse du véhicule, ou 0 si aucun véhicule n'est présent.
+     * Returns the speed of the vehicle present on the cell.
+     * @return The speed of the vehicle, or 0 if no vehicle is present.
      */
     public int getMaxSpeed() {
         if (this.vehiclePresent != null) {

@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Métrique flexible permettant de calculer le nombre total de véhicules,
- * le nombre de véhicules d'une classe spécifique, ou leur pourcentage.
+ * Flexible metric used to calculate the total number of vehicles,
+ * the number of vehicles of a specific class, or their percentage.
  */
 public class VehicleCategoryMetric implements TrafficMetric {
 
@@ -23,15 +23,15 @@ public class VehicleCategoryMetric implements TrafficMetric {
 
     private final Map<Integer, Double> history;
     private final Mode mode;
-    // On demande explicitement une classe qui hérite de Vehicle (ex: Car.class)
+    // Explicitly requesting a class that extends Vehicle (e.g., Car.class)
     private final Class<? extends Vehicle> targetClass;
     private final String name;
 
     /**
-     * Constructeur.
-     * @param mode        Le type de calcul (TOTAL, COUNT, PERCENTAGE).
-     * @param targetClass La classe Java à cibler (peut être null si mode = TOTAL).
-     * @param name        Le nom lisible pour l'interface graphique.
+     * Constructor.
+     * @param mode        The calculation type (TOTAL, COUNT, PERCENTAGE).
+     * @param targetClass The Java class to target (can be null if mode = TOTAL).
+     * @param name        The readable name for the graphical interface.
      */
     public VehicleCategoryMetric(Mode mode, Class<? extends Vehicle> targetClass, String name) {
         this.mode = mode;
@@ -56,7 +56,7 @@ public class VehicleCategoryMetric implements TrafficMetric {
 
         double categoryCount = 0;
         for (Vehicle v : vehicles) {
-            // isInstance() remplace le "instanceof" pour vérifier dynamiquement la classe
+            // isInstance() replaces "instanceof" to dynamically check the class
             if (targetClass != null && targetClass.isInstance(v)) {
                 categoryCount++;
             }
@@ -78,7 +78,8 @@ public class VehicleCategoryMetric implements TrafficMetric {
     public String getName() {
         return name;
     }
-    //TODO: Faire en sorte de ne pas avoir à réecrire cette méthode si on a d'autres stats pour lesquelles on en veut pas de graphique
+    
+    //TODO: Make it so this method doesn't need to be rewritten if we have other stats for which we don't want a graph
     @Override
     public boolean isDisplayableAsGraph() {
         return false;

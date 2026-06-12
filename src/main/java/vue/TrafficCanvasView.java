@@ -13,27 +13,48 @@ import modele.Truck;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Custom Canvas view component responsible for rendering the highway simulation grid.
+ * Handles the graphical representation of environmental cells (road, grass, entry, exit, walls)
+ * and animates vehicle smooth transitions, including specialized rendering for behavior halos 
+ * and polymorphic details based on vehicle sub-types.
+ */
 public class TrafficCanvasView extends Canvas {
     private final SimulationTheme theme;
     private final double cellSize;
 
+    /**
+     * Constructs a new TrafficCanvasView with appropriate physical dimensions.
+     *
+     * @param length    The longitudinal cell length of the grid.
+     * @param laneCount The total number of lanes (vertical count).
+     * @param cellSize  The size of a single square cell in screen pixels.
+     * @param theme     The visual color scheme definitions.
+     */
     public TrafficCanvasView(int length, int laneCount, double cellSize, SimulationTheme theme) {
         super(length * cellSize, laneCount * cellSize);
         this.cellSize = cellSize;
         this.theme = theme;
     }
 
+    /**
+     * Renders the complete traffic situation on the canvas graphics context.
+     * Supports continuous smooth transition animation between time steps via sub-tick progression.
+     *
+     * @param grid     The physical state data model containing lanes and vehicle configurations.
+     * @param progress Animation progress fraction ranging from 0.0 (previous step) to 1.0 (completed step).
+     */
     public void render(Grid grid, double progress) {
         GraphicsContext gc = this.getGraphicsContext2D();
         int length = grid.getLength();
         Cell[][] cells = grid.getCells();
         int laneCount = cells.length;
 
-        // 1. Peindre l'asphalte
+        // 1. Paint the asphalt base
         gc.setFill(theme.asphaltColor());
         gc.fillRect(0, 0, getWidth(), getHeight());
 
-        // 2. Dessiner le décor
+        // 2. Draw the environment background cells
         for (int lane = 0; lane < laneCount; lane++) {
             for (int pos = 0; pos < length; pos++) {
                 Cell cell = cells[lane][pos];
@@ -52,19 +73,19 @@ public class TrafficCanvasView extends Canvas {
                         break;
 
                     case ENTRY_AGRESSIVE:
-                        gc.setFill(Color.web("#E74C3C")); // Rouge (Agressif)
+                        gc.setFill(Color.web("#E74C3C")); // Red (Aggressive)
                         gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
                         break;
                     case ENTRY_PANICKED:
-                        gc.setFill(Color.web("#00BCD4")); // Cyan (Paniqué)
+                        gc.setFill(Color.web("#00BCD4")); // Cyan (Panicked)
                         gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
                         break;
                     case ENTRY_CRAZY:
-                        gc.setFill(Color.web("#9B59B6")); // Violet/Magenta (Fou)
+                        gc.setFill(Color.web("#9B59B6")); // Purple/Magenta (Crazy)
                         gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
                         break;
                     case ENTRY_CALM:
-                        gc.setFill(Color.web("#2ECC71")); // Vert clair (Calme)
+                        gc.setFill(Color.web("#2ECC71")); // Light Green (Calm)
                         gc.fillRect(pos * cellSize, lane * cellSize, cellSize, cellSize);
                         break;
                     case EXIT:
@@ -79,7 +100,7 @@ public class TrafficCanvasView extends Canvas {
             }
         }
 
-        // 3. Lignes pointillées
+        // 3. Draw dashed lane separators
         gc.setStroke(theme.laneLineColor());
         gc.setLineWidth(1.5);
         gc.setLineDashes(10, 15);
@@ -88,9 +109,9 @@ public class TrafficCanvasView extends Canvas {
             gc.strokeLine(0, y, getWidth(), y);
         }
 
-        // 4. ⭐ DESSINER LES VÉHICULES POLYMORPHES ⭐
+        // 4. ⭐ DRAW POLYMORPHIC VEHICLES ⭐
         Set<Vehicle> drawnVehicles = new HashSet<>();
-        double gridPixelWidth = length * cellSize; // Largeur totale de la piste en pixels
+        double gridPixelWidth = length * cellSize; // Total width of the track in pixels
 
         for (int lane = 0; lane < laneCount; lane++) {
             for (int pos = 0; pos < length; pos++) {
@@ -99,23 +120,23 @@ public class TrafficCanvasView extends Canvas {
                 if (cell.isVehicle()) {
                     Vehicle v = cell.getVehicle();
 
-                    // On s'assure de ne dessiner chaque véhicule long qu'une seule fois !
+                    // Ensure that each multi-cell long vehicle is drawn only once!
                     if (drawnVehicles.contains(v)) continue;
                     drawnVehicles.add(v);
 
                     int speed = v.getSpeed();
 
-                    // Calcul de la fluidité de la TÊTE
+                    // Calculate smooth fluidity for the HEAD
                     double trueCellHeadX = v.getX() - (speed * (1.0 - progress));
 
-                    // Sécurisation de la boucle infinie (Pac-Man effect)
+                    // Infinite loop safety wrapper (Pac-Man wrapping logic)
                     while (trueCellHeadX < 0) trueCellHeadX += length;
                     while (trueCellHeadX >= length) trueCellHeadX -= length;
 
-                    // On calcule la position ARRIÈRE du véhicule (c'est de là qu'on commence à dessiner)
+                    // Calculate the REAR position of the vehicle (where drawing begins)
                     double trueCellRearX = trueCellHeadX - v.getLength() + 1;
 
-                    // Dimensions en pixels
+                    // Target pixel measurements
                     double y = lane * cellSize;
                     double pixelWidth = v.getLength() * cellSize;
 
@@ -123,62 +144,54 @@ public class TrafficCanvasView extends Canvas {
                             ? theme.lowSpeedColor().interpolate(theme.highSpeedColor(), Math.min((double) speed / 5.0, 1.0))
                             : theme.lowSpeedColor();
 
-                    // L'ASTUCE MAGIQUE POUR LE PAC-MAN EFFECT :
-                    // On dessine le véhicule 3 fois (à gauche, au centre, à droite).
-                    // JavaFX cachera tout seul ce qui dépasse de l'écran, ce qui crée une transition
-                    // parfaite quand un long camion traverse le bord de l'écran.
-                    // L'ASTUCE MAGIQUE POUR LE PAC-MAN EFFECT
+                    // THE MAGIC TRICK FOR THE PAC-MAN EFFECT:
+                    // We draw the vehicle 3 times (left offset, center default, right offset).
+                    // JavaFX natively clips anything outside the window bounds, producing a seamless 
+                    // wrapping transition when a long vehicle crosses the screen boundaries.
                     for (int offset = -1; offset <= 1; offset++) {
                         double x = (trueCellRearX * cellSize) + (offset * gridPixelWidth);
 
-                        // --- 1. IDENTIFICATION DU COMPORTEMENT ---
+                        // --- 1. DRIVER BEHAVIOR IDENTIFICATION ---
                         Color behaviorColor = null;
                         switch (v.getBehavior()) {
-                            case AGRESSIVE:
-                                behaviorColor = Color.web("#FF3300");
-                                break; // Rouge/Orange vif
-                            case PANICKED:
-                                behaviorColor = Color.web("#00E5FF");
-                                break; // Cyan fluo
-                            case CRAZY:
-                                behaviorColor = Color.web("#FF00FF");
-                                break; // Magenta pur
-                            default:
-                                break; // CALM ou normal
+                            case AGRESSIVE: behaviorColor = theme.aggressiveColor(); break;
+                            case PANICKED:  behaviorColor = theme.panickedColor(); break;
+                            case CRAZY:     behaviorColor = theme.crazyColor(); break;
+                            default:        behaviorColor = theme.calmColor(); break; 
                         }
 
-                        // --- 2. L'AURA (Dessinée EN DESSOUS de la carrosserie) ---
+                        // --- 2. BEHAVIOR AURA HALO (Rendered UNDER the vehicle chassis) ---
                         if (behaviorColor != null) {
-                            // On crée un halo semi-transparent (40% d'opacité) qui déborde de la voiture
+                            // Create a semi-transparent halo (40% opacity) overflowing around the car boundaries
                             gc.setFill(behaviorColor.deriveColor(0, 1, 1, 0.4));
                             gc.fillRoundRect(x, y, pixelWidth, cellSize, 8, 8);
                         }
 
-                        // --- 3. LA CARROSSERIE (S'adapte à la longueur et à la vitesse) ---
+                        // --- 3. VEHICLE CHASSIS BODY (Adapts to size length and current speed) ---
                         gc.setFill(vehicleColor);
                         gc.fillRoundRect(x + 2, y + 2, pixelWidth - 4, cellSize - 4, 6, 6);
 
-                        // --- 4. LE MARQUAGE SUR LE TOIT (Très visible même de loin) ---
+                        // --- 4. ROOF TOP MARKING (Highly visible indicator even from a distance) ---
                         if (behaviorColor != null) {
                             gc.setFill(behaviorColor);
-                            // Une bande centrale verticale sur le toit (façon voiture de course ou gyrophare)
+                            // A vertical central strip on the roof (racing stripes style or flashing light mimic)
                             gc.fillRect(x + (pixelWidth / 2) - 3, y + 2, 6, cellSize - 4);
                         }
 
-                        // --- 5. DETAILS COMMUNS ---
-                        // Pare-brise avant (vers la droite)
+                        // --- 5. SHARED VISUAL DETAILS ---
+                        // Front windshield glass window (facing right)
                         gc.setFill(Color.web("#1A252F"));
                         gc.fillRoundRect(x + pixelWidth - 10, y + 4, 4, cellSize - 8, 2, 2);
 
-                        // Lunette arrière (vers la gauche)
+                        // Rear window glass (facing left)
                         gc.fillRect(x + 4, y + 4, 3, cellSize - 8);
 
-                        // Phares avant (Jaunes)
+                        // Front headlamps (Yellow)
                         gc.setFill(Color.LIGHTYELLOW);
                         gc.fillOval(x + pixelWidth - 5, y + 3, 3, 3);
                         gc.fillOval(x + pixelWidth - 5, y + cellSize - 6, 3, 3);
 
-                        // --- 6. DÉTAILS VISUELS PAR TYPE (Polymorphisme) ---
+                        // --- 6. SPECIFIC DETAILS VIA VISUAL POLYMORPHISM ---
                         if (v instanceof Truck) {
                             gc.setFill(Color.web("#2C3E50", 0.6));
                             gc.fillRect(x + pixelWidth - cellSize, y + 2, 3, cellSize - 4);
@@ -192,4 +205,3 @@ public class TrafficCanvasView extends Canvas {
         }
     }
 }
-

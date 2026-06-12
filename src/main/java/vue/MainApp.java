@@ -27,6 +27,10 @@ import java.io.File;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Main JavaFX application class managing the graphical interface, 
+ * the main menu, and the layout configurations for the traffic simulator.
+ */
 public class MainApp extends Application {
 
     private Stage primaryStage;
@@ -38,7 +42,7 @@ public class MainApp extends Application {
     }
 
     /**
-     * Affiche le menu principal épuré : Nouvelle Simulation (Bac à sable) ou Charger.
+     * Displays the sleek main menu: New Simulation (Sandbox) or Load.
      */
     private void showMainMenu() {
         VBox menuRoot = new VBox(25);
@@ -48,48 +52,48 @@ public class MainApp extends Application {
         Label titleLabel = new Label("TRAFFIC SIMULATOR");
         titleLabel.setStyle("-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #ECF0F1; -fx-padding: 0 0 20px 0;");
 
-        // BOUTON : NOUVELLE SIMULATION (Lance directement la grille vide)
-        Button btnNewSim = new Button("Nouvelle Simulation (Vide)");
+        // BUTTON: NEW SIMULATION (Directly launches an empty grid)
+        Button btnNewSim = new Button("New Simulation (Empty)");
         btnNewSim.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 320px; -fx-base: #16A085; -fx-text-fill: white; -fx-cursor: hand;");
         btnNewSim.setOnAction(e -> launchSimulation(null));
 
-        // BOUTON : CHARGER SIMULATION
-        Button btnLoadSim = new Button("Charger une Simulation");
+        // BUTTON: LOAD SIMULATION
+        Button btnLoadSim = new Button("Load a Simulation");
         btnLoadSim.setStyle("-fx-font-size: 22px; -fx-padding: 15px; -fx-min-width: 320px; -fx-base: #3498DB; -fx-text-fill: white; -fx-cursor: hand;");
         btnLoadSim.setOnAction(e -> handleLoadSimulation());
 
         menuRoot.getChildren().addAll(titleLabel, btnNewSim, btnLoadSim);
 
         Scene scene = new Scene(menuRoot, 1024, 768);
-        primaryStage.setTitle("Traffic Simulator - Accueil");
+        primaryStage.setTitle("Traffic Simulator - Home");
         primaryStage.setScene(scene);
         primaryStage.setFullScreen(true);
         primaryStage.show();
     }
 
     /**
-     * Gère la boîte de dialogue pour charger une grille sauvegardée.
+     * Handles the dialog box to load a saved grid.
      */
     private void handleLoadSimulation() {
-    // Récupère la liste des fichiers .save existants
+    // Retrieves the list of existing .save files
     List<String> sauvegardes = SimulationSaver.getSavedFilesList();
 
     if (sauvegardes.isEmpty()) {
         javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
-        alert.setTitle("Chargement");
+        alert.setTitle("Loading");
         alert.setHeaderText(null);
-        alert.setContentText("Aucune sauvegarde trouvée dans le dossier '" + SimulationSaver.SAVE_DIR + "'.");
+        alert.setContentText("No save files found in the directory '" + SimulationSaver.SAVE_DIR + "'.");
         alert.showAndWait();
         return;
     }
 
-    // Crée la boîte de dialogue de choix avec la première sauvegarde sélectionnée par défaut
+    // Creates the choice dialog box with the first save file selected by default
     ChoiceDialog<String> dialog = new ChoiceDialog<>(sauvegardes.get(0), sauvegardes);
-    dialog.setTitle("Charger une simulation");
-    dialog.setHeaderText("Sélectionnez votre fichier de sauvegarde :");
-    dialog.setContentText("Fichier :");
+    dialog.setTitle("Load a simulation");
+    dialog.setHeaderText("Select your save file:");
+    dialog.setContentText("File:");
 
-    // Affiche la boîte de dialogue
+    // Displays the dialog box
     Optional<String> result = dialog.showAndWait();
     
     result.ifPresent(fileName -> {
@@ -97,14 +101,14 @@ public class MainApp extends Application {
         if (loadedGrid != null) {
             launchSimulation(loadedGrid);
         } else {
-            System.err.println("Erreur : Impossible de charger le fichier.");
+            System.err.println("Error: Unable to load the file.");
         }
     });
 }
 
     /**
-     * Initialise et lance la simulation.
-     * @param savedGrid Si null, crée un nouveau bac à sable vide. Sinon, charge la grille passée.
+     * Initializes and launches the simulation.
+     * @param savedGrid If null, creates a new empty sandbox. Otherwise, loads the provided grid.
      */
     private void launchSimulation(Grid savedGrid) {
         int length = 120;
@@ -114,12 +118,12 @@ public class MainApp extends Application {
         Grid grid;
 
         if (savedGrid != null) {
-            // On utilise la grille chargée depuis le fichier
+            // Use the grid loaded from the file
             grid = savedGrid;
             length = grid.getLength();  
             lanes = grid.getLanes();  
         } else {
-            // Mode Bac à sable pur : Nouvelle grille entièrement remplie d'herbe
+            // Pure Sandbox Mode: New grid entirely filled with grass
             grid = new Grid(length, lanes);
             for (int l = 0; l < lanes; l++) {
                 for (int p = 0; p < length; p++) {
@@ -133,7 +137,7 @@ public class MainApp extends Application {
         TrafficCanvasView view = new TrafficCanvasView(length, lanes, cellSize, theme);
         TrafficSimulationController controller = new TrafficSimulationController(simulation, grid, view, cellSize);
 
-        // --- INTERFACE (BorderPane) ---
+        // --- INTERFACE LAYOUT (BorderPane) ---
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #34495E;");
         root.setCenter(view);
@@ -141,7 +145,7 @@ public class MainApp extends Application {
         root.setRight(controller.getStatsView());
         controller.getStatsView().setPrefWidth(400);
 
-        // Barre d'outils
+        // Toolbar
         VBox toolbar = new VBox(10);
         toolbar.setAlignment(Pos.CENTER);
         toolbar.setStyle("-fx-padding: 15px; -fx-background-color: #1A252F;");
@@ -155,7 +159,7 @@ public class MainApp extends Application {
         toolbarScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
         toolbarScroll.setPannable(true);
-        toolbarScroll.setPrefHeight(120); // à ajuster selon vos besoin
+        toolbarScroll.setPrefHeight(120); // adjust according to your needs
         toolbarScroll.setStyle( "-fx-background: #1A252F;" + "-fx-background-color: #1A252F;" + "-fx-border-color: transparent;");
 
         ToggleGroup toolGroup = new ToggleGroup();
@@ -177,8 +181,8 @@ public class MainApp extends Application {
         }
         toolbar.getChildren().add(toolRow);
 
-        // Réglage du freinage
-        Label probaLabel = new Label("Freinage : 20%");
+        // Braking setting
+        Label probaLabel = new Label("Braking: 20%");
         probaLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 5px 0 15px;");
 
         Slider probaSlider = new Slider(0.0, 1.0, 0.2);
@@ -187,28 +191,26 @@ public class MainApp extends Application {
         probaSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             double proba = newVal.doubleValue();
             simulation.setProbabiliteFreinage(proba);
-            probaLabel.setText(String.format("Freinage : %.0f%%", proba * 100));
+            probaLabel.setText(String.format("Braking: %.0f%%", proba * 100));
         });
 
 
-    // NOUVEAU : Réglage du taux d'apparition (Spawn)
-        Label spawnLabel = new Label("Apparition : 10%");
+        // NEW: Spawn rate setting
+        Label spawnLabel = new Label("Spawn Rate: 10%");
         spawnLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 5px 0 15px;");
 
-        Slider spawnSlider = new Slider(0.0, 1.0, 0.1); // Min 0, Max 1, Valeur initiale 0.1
+        Slider spawnSlider = new Slider(0.0, 1.0, 0.1); // Min 0, Max 1, Initial value 0.1
         spawnSlider.setPrefWidth(140);
         spawnSlider.setStyle("-fx-cursor: hand;");
         spawnSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             double taux = newVal.doubleValue();
-            // Appel direct à la méthode statique créée dans EntryRule
+            // Direct call to the static method created in EntryRule
             modele.rules.EntryRule.setTauxApparition(taux);
-            spawnLabel.setText(String.format("Apparition : %.0f%%", taux * 100));
+            spawnLabel.setText(String.format("Spawn Rate: %.0f%%", taux * 100));
         });
 
 
-
-
-        // Boutons d'action
+        // Action buttons
         Button btnPause = new Button("Pause / Play");
         btnPause.setStyle("-fx-base: #E67E22; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
         btnPause.setOnAction(e -> controller.setPaused(!controller.isPaused()));
@@ -217,15 +219,15 @@ public class MainApp extends Application {
         btnStep.setStyle("-fx-font-weight: bold; -fx-cursor: hand;");
         btnStep.setOnAction(e -> controller.step());
 
-        // BOUTON DE SAUVEGARDE
-        Button btnSave = new Button("Sauvegarder");
+        // SAVE BUTTON
+        Button btnSave = new Button("Save");
         btnSave.setStyle("-fx-base: #27AE60; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
         btnSave.setOnAction(e -> {
-            // Crée une boîte de dialogue pour entrer du texte
-            TextInputDialog dialog = new TextInputDialog("ma_simulation");
-            dialog.setTitle("Sauvegarder la simulation");
-            dialog.setHeaderText("Entrez le nom de votre sauvegarde :");
-            dialog.setContentText("Nom du fichier :");
+            // Creates a text input dialog box
+            TextInputDialog dialog = new TextInputDialog("my_simulation");
+            dialog.setTitle("Save the simulation");
+            dialog.setHeaderText("Enter your save file name:");
+            dialog.setContentText("File name:");
 
             Optional<String> result = dialog.showAndWait();
             
@@ -234,12 +236,12 @@ public class MainApp extends Application {
                 boolean reussi = SimulationSaver.saveSimulation(grid, nomFichier);
                 
                 if (reussi) {
-                    System.out.println("Simulation sauvegardée sous le nom : " + nomFichier);
+                    System.out.println("Simulation saved as: " + nomFichier);
                 }
             }
         });
 
-        Button btnMenu = new Button("Retour Menu");
+        Button btnMenu = new Button("Back to Menu");
         btnMenu.setStyle("-fx-base: #C0392B; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
         btnMenu.setOnAction(e -> {
             controller.stop();

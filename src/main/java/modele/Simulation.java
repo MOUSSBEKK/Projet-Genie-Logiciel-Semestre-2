@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Classe principale gérant la logique et la progression temporelle de la simulation.
- * Regroupe le déroulement de l'algorithme de Nagel-Schreckenberg (ou variante).
- * Elle applique une liste de {@link Rule} à un tableau {@link Grid} représentant l'automate.
+ * Main class managing the logic and time progression of the simulation.
+ * Groups the execution of the Nagel-Schreckenberg algorithm (or a variant).
+ * It applies a list of {@link Rule} to a {@link Grid} array representing the automaton.
  */
 public class Simulation {
 
@@ -16,17 +16,17 @@ public class Simulation {
     private RandomizationRule probaRandomisation = new RandomizationRule();
 
     /**
-     * Instanciation de la simulation et configuration de la pile de règles.
-     * Définit l'ordre séquentiel d'application : 
-     * d'abord les règles de grille (sorties, entrées), puis les règles de trafic
-     * (changements de voies, rabattements, accélération, freinage, randomisation, puis mouvement physique).
+     * Instantiates the simulation and configures the rule stack.
+     * Defines the sequential order of application: 
+     * first grid management rules (exits, entries), then traffic rules
+     * (lane changes, returning to the right lane, acceleration, deceleration, randomization, and finally physical movement).
      */
     public Simulation(){
-        // --- 1. RÈGLES DE GESTION DE GRILLE ---
+        // --- 1. GRID MANAGEMENT RULES ---
         ruleList.add(new ExitRule());
         ruleList.add(new EntryRule());
 
-        // --- 2. RÈGLES DE TRAFIC ---
+        // --- 2. TRAFFIC RULES ---
         ruleList.add(new ChangingLaneRule());
         ruleList.add(new RabattementRule());
         ruleList.add(new AccelerationRule());
@@ -39,33 +39,33 @@ public class Simulation {
     private final List<SimulationObserver> observers = new ArrayList<>();
 
     /**
-     * Ajoute un observateur (patron de conception Observer) qui sera notifié à chaque tick.
-     * Utile par ex. pour mettre à jour la vue UI ou calculer les statistiques.
-     * @param observer L'observateur à souscrire.
+     * Adds an observer (Observer design pattern) that will be notified at each tick.
+     * Useful, for example, to update the UI view or calculate statistics.
+     * @param observer The observer to subscribe.
      */
     public void addObserver(SimulationObserver observer) { this.observers.add(observer); }
     
     /**
-     * Ajuste la probabilité globale qu'un véhicule freine aléatoirement.
-     * @param proba Nombre entre 0.0 et 1.0 (ex: 0.1 pour 10%).
+     * Adjusts the global probability of a vehicle braking randomly.
+     * @param proba Number between 0.0 and 1.0 (e.g., 0.1 for 10%).
      */
     public void setProbabiliteFreinage(double proba) { this.probaRandomisation.setProbaFreinage(proba); }
     
     /**
-     * Récupère le nombre de ticks/tours écoulés depuis le début de la simulation.
-     * @return Le numéro du tick actuel.
+     * Retrieves the number of ticks/turns elapsed since the start of the simulation.
+     * @return The current tick number.
      */
     public int getCurrentTick() { return this.currentTick; }
 
     /**
-     * Fait avancer la simulation d'un pas de temps.
-     * Déroule le pipeline de calcul en 4 phases :
-     * 1) Clonage de l'infrastructure de la grille.
-     * 2) Itération de chaque règle sur chaque case de la grille.
-     * 3) Validation de la nouvelle grille générée.
-     * 4) Notification des observateurs.
+     * Advances the simulation by one time step.
+     * Runs the calculation pipeline in 4 phases:
+     * 1) Cloning the grid infrastructure.
+     * 2) Iterating each rule over each cell of the grid.
+     * 3) Validating the newly generated grid.
+     * 4) Notifying the observers.
      *
-     * @param grid La grille courante (d'état "t") devant être calculée pour atteindre l'état "t+1".
+     * @param grid The current grid (at state "t") to be computed to reach state "t+1".
      */
     public void update(Grid grid) {
         int length = grid.getLength();
@@ -76,8 +76,8 @@ public class Simulation {
         Grid nextGrid = new Grid(length, lanes);
         for (int l = 0; l < lanes; l++) {
             for (int p = 0; p < length; p++) {
-                // On recopie uniquement la géométrie (Murs, Entrées, Sorties)
-                // Les cases n'ont PAS de véhicules pour le moment.
+                // Only copy the geometry (Walls, Entries, Exits)
+                // The cells do NOT have vehicles at the moment.
                 nextGrid.getCells()[l][p].setType(oldCells[l][p].getType());
             }
         }

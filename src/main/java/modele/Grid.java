@@ -3,29 +3,29 @@ package modele;
 import java.io.Serializable;
 
 /**
- * Représente la grille complète de la simulation (automate cellulaire).
- * Gère une matrice bidimensionnelle de cellules (longueur x nombre de voies)
- * et s'occupe de l'ajout/suppression des différents types de véhicules.
+ * Represents the complete simulation grid (cellular automaton).
+ * Manages a two-dimensional matrix of cells (length x number of lanes)
+ * and handles the addition/removal of different types of vehicles.
  */
 public class Grid implements Serializable {
     private static final long serialVersionUID = 1L;
-    private int length;       // Longueur de la route
-    private int laneCount;    // Nombre de voies
-    private Cell[][] cells;   // La matrice (Automate cellulaire)
+    private int length;       // Road length
+    private int laneCount;    // Number of lanes
+    private Cell[][] cells;   // The matrix (Cellular automaton)
 
     /**
-     * Initialise une nouvelle grille avec une longueur et un nombre de voies donnés.
-     * La grille est remplie de cellules vides par défaut.
+     * Initializes a new grid with a given length and number of lanes.
+     * The grid is filled with empty cells by default.
      *
-     * @param length La longueur de la route en nombre de cellules.
-     * @param laneCount Le nombre de voies (index vertical).
+     * @param length The length of the road in number of cells.
+     * @param laneCount The number of lanes (vertical index).
      */
     public Grid(int length, int laneCount) {
         this.length = length;
         this.laneCount = laneCount;
-        // Initialisation du tableau 2D [Voies][Longueur]
+        // Initialization of the 2D array [Lanes][Length]
         this.cells = new Cell[laneCount][length];
-        reset(); // On remplit la grille de cellules vides
+        reset(); // The grid is filled with empty cells
     }
     public int getLanes(){
         return laneCount;
@@ -70,7 +70,7 @@ public class Grid implements Serializable {
         }
     }
 
-    // Méthode utilitaire interne pour centraliser la logique d'occupation des cases
+    // Internal utility method to centralize the cell occupation logic
     private void addVehicleToCells(Vehicle newVehicle) {
         int pos = newVehicle.getX();
         int lane = newVehicle.getY();
@@ -78,7 +78,7 @@ public class Grid implements Serializable {
 
         for (int i = 0; i < L; i++) {
             int idx = pos - i;
-            if (idx < 0) break; // Ne pas écrire en dehors de la grille (début de route)
+            if (idx < 0) break; // Do not write outside the grid (start of the road)
             this.cells[lane][idx].setVehicle(newVehicle);
         }
     }
@@ -94,8 +94,8 @@ public class Grid implements Serializable {
             for (int i = 0; i < L; i++) {
                 int idx = vehiclePos - i;
                 if (idx < 0) break;
-                // On s'assure qu'on ne supprime que LA référence de CE véhicule
-                // (utile au cas où les cases se chevaucheraient suite à un bug)
+                // Ensure that only THE reference of THIS vehicle is removed
+                // (useful in case cells overlap due to a bug)
                 if (this.cells[lane][idx].getVehicle() == v) {
                     this.cells[lane][idx].setVehicle(null);
                 }
@@ -103,17 +103,17 @@ public class Grid implements Serializable {
         }
     }
 
-    // --- UTILITAIRES ---
+    // --- UTILITIES ---
     public void reset() {
         for (int lane = 0; lane < laneCount; lane++) {
             for (int pos = 0; pos < length; pos++) {
-                // Le constructeur de Cell initialise déjà vehiculePresent à null
+                // The Cell constructor already initializes vehiclePresent to null
                 this.cells[lane][pos] = new Cell(pos, lane);
             }
         }
     }
 
-    // Petite méthode pour alléger les vérifications de coordonnées (if lane >= 0...)
+    // Minor method to streamline coordinate checks (if lane >= 0...)
     private boolean isValidPosition(int lane, int pos) {
         return lane >= 0 && lane < laneCount && pos >= 0 && pos < length;
     }

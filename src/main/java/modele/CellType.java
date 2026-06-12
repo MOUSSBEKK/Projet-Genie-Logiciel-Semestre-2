@@ -1,20 +1,21 @@
 package modele;
 
 /**
- * Énumération des différents types de cellules possibles dans la grille.
- * Définit la nature physique et comportementale de chaque case de l'automate cellulaire.
+ * Enumeration of the different possible cell types in the grid.
+ * Defines the physical and behavioral nature of each cell in the cellular automaton.
  */
 public enum CellType {
-    /** Route normale où les véhicules peuvent circuler. */
+    /** Normal road where vehicles can circulate. */
     ROAD,   
-    /** Élément de décoration, considéré comme infranchissable par les véhicules. */
+    /** Decorative element, considered impassable by vehicles. */
     GRASS,  
-    /** Obstacle solide, infranchissable et arrêtant brutalement la progression. */
+    /** Solid obstacle, impassable and abruptly stopping any progression. */
     WALL,   
-    /** Point de génération/apparition automatique des véhicules. */
+    /** Automatic vehicle spawning/generation point. */
     ENTRY,  
-    /** Point de sortie de la simulation, détruisant les véhicules qui l'atteignent. */
+    /** Simulation exit point, removing vehicles that reach it. */
     EXIT,
+    
     ENTRY_AGRESSIVE,
 
     ENTRY_CALM,
@@ -22,7 +23,4 @@ public enum CellType {
     ENTRY_PANICKED,
 
     ENTRY_CRAZY
-
-
-
 }

@@ -6,34 +6,34 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Interface définissant les propriétés et méthodes communes
- * de tous les calculateurs de statistiques (métriques de trafic) de la simulation.
+ * Interface defining the common properties and methods
+ * for all statistics calculators (traffic metrics) in the simulation.
  */
 public interface TrafficMetric {
 
     /**
-     * Calcule la valeur de la métrique pour le tick courant
-     * et l'enregistre de manière interne dans son historique.
+     * Calculates the metric value for the current tick
+     * and records it internally in its history.
      *
-     * @param tick       Le numéro du tour pour lequel effectuer le calcul.
-     * @param vehicles   La liste globale des véhicules présents sur la grille.
-     * @param totalCells Le nombre de cellules totales (taille de grille) à utiliser comme diviseur si besoin.
+     * @param tick       The turn number for which to perform the calculation.
+     * @param vehicles   The global list of vehicles present on the grid.
+     * @param totalCells The total number of cells (grid size) to use as a divisor if needed.
      */
     void calculate(int tick, List<Vehicle> vehicles, int totalCells);
 
     /**
-     * Récupère l'intégralité des données pré-calculées depuis le début de la simulation.
+     * Retrieves the entire set of pre-calculated data since the beginning of the simulation.
      *
-     * @return Une Map (Dictionnaire) liant le numéro de tick (clé) à sa valeur statistique double (valeur).
+     * @return A Map linking the tick number (key) to its corresponding double statistical value (value).
      */
     Map<Integer, Double> getHistory(); // KEY: current tick ; VALUE: statistic
 
     /**
-     * @return Le nom lisible de la métrique (utile pour l'UI ou les logs).
+     * @return The readable name of the metric (useful for the UI or logs).
      */
     String getName();
 
     default boolean isDisplayableAsGraph() {
-        return true; // Par défaut, tout est un graphique
+        return true; // By default, everything is a graph
     }
 }

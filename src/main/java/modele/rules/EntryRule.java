@@ -4,10 +4,10 @@ import modele.*;
 
 public class EntryRule implements Rule {
 
-    // ⭐ NOUVEAU : Variable statique modifiable depuis l'interface
+    // ⭐ NEW: Static variable modifiable from the interface
     private static double tauxApparition = 0.10;
 
-    // ⭐ NOUVEAU : Setter pour mettre à jour la valeur
+    // ⭐ NEW: Setter to update the value
     public static void setTauxApparition(double taux) {
         tauxApparition = taux;
     }
@@ -17,7 +17,7 @@ public class EntryRule implements Rule {
         Cell cell = currentGrid.getCells()[y][x];
         CellType type = cell.getType();
 
-        // 1. Vérification : Est-ce un générateur (quel qu'il soit) et est-il vide ?
+        // 1. Verification: Is it an entry generator (any type) and is it empty?
         boolean isAnyEntry = (type == CellType.ENTRY ||
                 type == CellType.ENTRY_AGRESSIVE ||
                 type == CellType.ENTRY_CALM ||
@@ -26,10 +26,10 @@ public class EntryRule implements Rule {
 
         if (isAnyEntry && !cell.isVehicle()) {
 
-            // 2. ⭐ MODIFIÉ : Utilisation du taux dynamique au lieu de 0.10
+            // 2. ⭐ MODIFIED: Use the dynamic rate instead of 0.10
             if (Math.random() < tauxApparition) {
 
-                // 3. Typologie du véhicule (Voiture, Camion, Bus) - inchangé
+                // 3. Vehicle typology (Car, Truck, Bus) - unchanged
                 double typeRand = Math.random();
                 Vehicle newV;
                 if (typeRand < 0.70) {
@@ -40,7 +40,7 @@ public class EntryRule implements Rule {
                     newV = new Bus(x, y, 1);
                 }
 
-                // 4. Attribution de la psychologie selon le type de la case
+                // 4. Assign behavior psychology according to the cell type
                 switch (type) {
                     case ENTRY_AGRESSIVE:
                         newV.setBehavior(Vehicle.Behavior.AGRESSIVE);
@@ -56,26 +56,26 @@ public class EntryRule implements Rule {
                         break;
                     case ENTRY:
                     default:
-                        // Comportement basé sur le Baromètre VINCI Autoroutes
+                        // Behavior based on the VINCI Autoroutes Barometer
                         double behaviorRand = Math.random();
 
                         if (behaviorRand < 0.02) {
-                            // 2% de conducteurs "Fous" (0.00 à 0.02)
+                            // 2% "Crazy" drivers (0.00 to 0.02)
                             newV.setBehavior(Vehicle.Behavior.CRAZY);
                         } else if (behaviorRand < 0.10) {
-                            // 8% de conducteurs "Agressifs" (0.02 à 0.10)
+                            // 8% "Aggressive" drivers (0.02 to 0.10)
                             newV.setBehavior(Vehicle.Behavior.AGRESSIVE);
                         } else if (behaviorRand < 0.25) {
-                            // 15% de conducteurs "Paniqués / Stressés" (0.10 à 0.25)
+                            // 15% "Panicked / Stressed" drivers (0.10 to 0.25)
                             newV.setBehavior(Vehicle.Behavior.PANICKED);
                         } else {
-                            // 75% de conducteurs "Calmes" (0.25 à 1.00)
+                            // 75% "Calm" drivers (0.25 to 1.00)
                             newV.setBehavior(Vehicle.Behavior.CALM);
                         }
                         break;
                 }
 
-                // 5. Instanciation physique sur la grille
+                // 5. Physical instantiation on the grid
                 for (int i = 0; i < newV.getLength(); i++) {
                     int idx = x - i;
                     if (idx >= 0) {

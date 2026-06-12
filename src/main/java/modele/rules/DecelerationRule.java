@@ -5,22 +5,22 @@ import modele.Grid;
 import modele.Vehicle;
 
 /**
- * Règle de freinage (décélération) gérant le respect des distances de sécurité.
- * Un véhicule va adapter sa vitesse ou freiner brutalement en fonction de la distance
- * qui le sépare de l'obstacle ou du véhicule le plus proche sur la même voie.
+ * Braking (deceleration) rule managing compliance with safety distances.
+ * A vehicle will adapt its speed or brake sharply depending on the distance
+ * separating it from the obstacle or the nearest vehicle in the same lane.
  */
 public class DecelerationRule implements Rule {
 
     /**
-     * Applique la logique de freinage.
-     * Mesure la distance devant la tête du véhicule courant sur sa voie cible
-     * et réduit la vitesse si nécessaire (maintien de croisière, freinage doux,
-     * ou freinage d'urgence).
+     * Applies the braking logic.
+     * Measures the distance ahead of the current vehicle's head in its target lane
+     * and reduces the speed if necessary (cruise maintenance, gentle braking,
+     * or emergency braking).
      *
-     * @param currentGrid La grille actuelle de simulation.
-     * @param nextGrid    Non utilisée/modifiée dans cette méthode (changement d'état interne du véhicule).
-     * @param x           Position longitudinale courante de la cellule analysée.
-     * @param y           Index de la voie courante.
+     * @param currentGrid The current simulation grid.
+     * @param nextGrid    Unused/unmodified in this method (internal state change of the vehicle).
+     * @param x           Current longitudinal position of the analyzed cell.
+     * @param y           Index of the current lane.
      */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
@@ -31,14 +31,14 @@ public class DecelerationRule implements Rule {
         Vehicle v = cell.getVehicle();
         if (v == null) return;
 
-        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
-        // C'est ICI qu'on empêche le camion de voir sa propre tête comme un obstacle.
-        // On ne déclenche le radar de freinage que si on se trouve sur la case "avant".
+        // ⭐ LONG VEHICLES SAFETY: Head Filter ⭐
+        // This is WHERE we prevent the truck from seeing its own head as an obstacle.
+        // We only trigger the braking radar if we are on the "front" cell.
         if (v.getX() != x) return;
 
         int targetLane = v.getY();
 
-        // La règle utilise la vitesse actuelle (qui a pu être modifiée par l'AccelerationRule juste avant)
+        // The rule uses the current speed (which may have been modified by AccelerationRule just before)
         int currentSpeed = v.getSpeed();
 
         int acceleration = v.getAcceleration();
@@ -49,20 +49,20 @@ public class DecelerationRule implements Rule {
         int length = currentGrid.getLength();
         int distanceToAhead = 1;
 
-        // On observe l'espace disponible UNIQUEMENT dans la currentGrid depuis la tête (x)
+        // We observe the available space ONLY in the currentGrid from the head (x)
         while (distanceToAhead <= L_sa && !currentGrid.getCells()[targetLane][(x + distanceToAhead) % length].isObstacle()) {
             distanceToAhead++;
         }
 
-        // --- ZONES DE FREINAGE / ADAPTATION ---
+        // --- BRAKING ZONES / ADAPTATION ---
         if (distanceToAhead >= L_sk && distanceToAhead < L_sa) {
-            v.setSpeed(currentSpeed); // Vitesse de croisière maintenue
+            v.setSpeed(currentSpeed); // Cruise speed maintained
         }
         else if (distanceToAhead >= L_sd && distanceToAhead < L_sk) {
-            v.setSpeed(Math.max(currentSpeed - acceleration, 0)); // Freinage doux
+            v.setSpeed(Math.max(currentSpeed - acceleration, 0)); // Gentle braking
         }
         else if (distanceToAhead < L_sd) {
-            v.setSpeed(Math.max(distanceToAhead - 1, 0)); // Freinage d'urgence
+            v.setSpeed(Math.max(distanceToAhead - 1, 0)); // Emergency braking
         }
     }
 }

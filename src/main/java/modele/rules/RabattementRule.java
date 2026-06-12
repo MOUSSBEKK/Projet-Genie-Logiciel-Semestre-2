@@ -5,21 +5,21 @@ import modele.Grid;
 import modele.Vehicle;
 
 /**
- * Règle gérant le rabattement des véhicules vers les voies de droite (voies lentes).
- * Conformément au code de la route (dans beaucoup de pays), si la voie de droite est libre
- * et qu'il n'y a pas de danger (véhicule arrivant vite par l'arrière), le véhicule se rabat.
+ * Rule managing the return of vehicles to the right lanes (slower lanes).
+ * In accordance with traffic laws (in many countries), if the right lane is free
+ * and there is no danger (vehicle approaching quickly from behind), the vehicle moves back to the right.
  */
 public class RabattementRule implements Rule {
 
     /**
-     * Applique la logique de rabattement.
-     * Si la voie à droite de la voie actuelle est accessible et sécurisée
-     * (espace suffisant devant et derrière), le véhicule y est affecté.
+     * Applies the lane return logic.
+     * If the lane to the right of the current lane is accessible and safe
+     * (sufficient space ahead and behind), the vehicle is assigned to it.
      *
-     * @param currentGrid La grille actuelle de simulation.
-     * @param nextGrid    Non modifiée ici.
-     * @param x           Position longitudinale courante.
-     * @param y           Index de la voie courante.
+     * @param currentGrid The current simulation grid.
+     * @param nextGrid    Unmodified here.
+     * @param x           Current longitudinal position.
+     * @param y           Index of the current lane.
      */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
@@ -28,27 +28,28 @@ public class RabattementRule implements Rule {
 
         Vehicle v = cell.getVehicle();
 
-        // Filtre de la Tête
+        // Head Filter
         if (v.getX() != x) return;
+        if (v.getY() !=y) return;
 
         int rightLane = y - 1;
 
-        // 1. Vérification des bordures
+        // 1. Border check
         if (rightLane < 0) return;
 
-        // 2. Vérification de l'espace latéral
+        // 2. Side space check
         if (!isSideClear(currentGrid, rightLane, x, v.getLength())) return;
 
-        // 3. Analyse du trafic sur la voie de droite
+        // 3. Traffic analysis on the right lane
         int spaceAheadRight = getSpaceAhead(currentGrid, rightLane, x);
 
         int rearPos = (x - v.getLength() + 1 + currentGrid.getLength()) % currentGrid.getLength();
         int spaceBehindRight = getSpaceBehind(currentGrid, rightLane, rearPos);
 
-        // 4. Décision : On tente d'abord un rabattement rationnel et sécurisé
+        // 4. Decision: Try a rational and safe lane return first
         boolean canChange = rationalLaneChanging(v, spaceAheadRight, spaceBehindRight);
 
-        // Si c'est refusé, le conducteur Agressif force le rabattement (queue de poisson)
+        // If it is denied, the Aggressive driver forces the return (cutting someone off)
         if (!canChange && v.getBehavior() == Vehicle.Behavior.AGRESSIVE) {
             canChange = forceLaneChanging(v, spaceAheadRight, spaceBehindRight);
         }
@@ -66,12 +67,12 @@ public class RabattementRule implements Rule {
         return true;
     }
 
-    // --- LOGIQUE DE DÉCISION ---
+    // --- DECISION LOGIC ---
     private boolean rationalLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
         int safeDistanceFront = v.getSpeed() + 1;
         boolean isSafeAhead = spaceAhead >= safeDistanceFront;
 
-        // On exige une distance sécurisée à l'arrière pour ne pas gêner
+        // A safe distance at the rear is required so as not to cause inconvenience
         int safeDistanceBack = Math.max(v.getSpeed(), 2);
         boolean isSafeBehind = spaceBehind >= safeDistanceBack;
 
@@ -79,16 +80,16 @@ public class RabattementRule implements Rule {
     }
 
     /**
-     *  Règle de forcing pour se rabattre.
-     * Le conducteur fou s'assure juste de ne pas emboutir la voiture devant lui.
-     * Il se rabat agressivement même s'il coupe complètement la route à celui de derrière.
+     * Forcing rule to return to the right lane.
+     * The crazy driver just ensures they do not rear-end the car ahead of them.
+     * They will aggressively cut back into the lane even if they completely cut off the vehicle behind.
      */
     private boolean forceLaneChanging(Vehicle v, int spaceAhead, int spaceBehind) {
-        // Tant que la case n'est pas physiquement occupée, il s'insère.
+        // As long as the cell is not physically occupied, they merge.
          return spaceAhead >= v.getSpeed() && spaceBehind >= 1;
     }
 
-    // --- OUTILS DE LECTURE ---
+    // --- UTILITY READ METHODS ---
     private int getSpaceAhead(Grid grid, int lane, int pos) {
         int length = grid.getLength();
         for (int d = 1; d <= length; d++) {

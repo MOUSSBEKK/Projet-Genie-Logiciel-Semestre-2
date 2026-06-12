@@ -3,17 +3,17 @@ package modele.statistics;
 import modele.Grid;
 
 /**
- * Interface d'observation du déroulement de la simulation.
- * Fait partie intégrante du design pattern Observer pour séparer le modèle (Simulation)
- * des statistiques et autres traitements qui surviennent après chaque tick.
+ * Interface for observing the execution of the simulation.
+ * It is an integral part of the Observer design pattern to decouple the model (Simulation)
+ * from statistics and other treatments occurring after each tick.
  */
 public interface SimulationObserver {
     
     /**
-     * Méthode appelée (callback) automatiquement à chaque fin d'un pas de temps.
+     * Callback method automatically called at the end of each time step.
      *
-     * @param tick Le numéro du tour (ou cycle) actuel qui vient de finir.
-     * @param grid L'état consolidé de la grille à cet instant.
+     * @param tick The number of the current turn (or cycle) that just completed.
+     * @param grid The consolidated state of the grid at this specific time.
      */
     void onTickCompleted(int tick, Grid grid);
 }

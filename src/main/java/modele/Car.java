@@ -1,20 +1,19 @@
-
 package modele;
 
 /**
- * Représente une Voiture dans la simulation.
- * Une voiture est un véhicule court (1 case) pouvant atteindre la vitesse maximale la plus élevée.
+ * Represents a Car in the simulation.
+ * A car is a short vehicle (1 cell) that can reach the highest maximum speed.
  */
 public class Car extends Vehicle {
     private static final long serialVersionUID = 1L;
 
     /**
-     * Construit une nouvelle Voiture aux coordonnées spécifiées avec une vitesse initiale.
-     * Les caractéristiques par défaut sont : longueur = 1, vitesse max = 5, accélération = 1.
+     * Constructs a new Car at the specified coordinates with an initial speed.
+     * Default characteristics are: length = 1, max speed = 5, acceleration = 1.
      *
-     * @param x     Position horizontale initiale (case sur la voie).
-     * @param y     Position verticale initiale (numéro de la voie).
-     * @param speed Vitesse initiale de la voiture.
+     * @param x     Initial horizontal position (cell on the lane).
+     * @param y     Initial vertical position (lane number).
+     * @param speed Initial speed of the car.
      */
     public Car(int x, int y, int speed) {
 

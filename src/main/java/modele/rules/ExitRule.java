@@ -3,35 +3,35 @@ package modele.rules;
 import modele.*;
 
 /**
- * Règle de suppression des véhicules ("Garbage Collector" des acteurs de la simulation).
- * Surveille les cellules de type {@link CellType#EXIT} et marque les véhicules l'ayant 
- * atteinte comme étant sortis, de sorte à ce qu'ils ne soient pas recopiés
- * dans la grille du futur par la {@link MovementRule}.
+ * Vehicle removal rule ("Garbage Collector" of the simulation actors).
+ * Monitors cells of type {@link CellType#EXIT} and marks vehicles that have 
+ * reached them as exited, so that they are not copied 
+ * into the future grid by the {@link MovementRule}.
  */
 public class ExitRule implements Rule {
     
     /**
-     * Identifie si un véhicule est sur une case de sortie.
-     * Si c'est le cas (et si c'est bien l'avant du véhicule long qui a franchi la sortie),
-     * son flag `exited` passe à true.
+     * Identifies if a vehicle is on an exit cell.
+     * If so (and if it is indeed the front of the long vehicle that crossed the exit),
+     * its `exited` flag is set to true.
      *
-     * @param currentGrid La grille actuelle de simulation.
-     * @param nextGrid    Non utilisée ici.
-     * @param x           Position longitudinale.
-     * @param y           Voie courante.
+     * @param currentGrid The current simulation grid.
+     * @param nextGrid    Unused here.
+     * @param x           Longitudinal position.
+     * @param y           Current lane.
      */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
         Cell cell = currentGrid.getCells()[y][x];
 
-        // Si la cellule est une sortie et contient un véhicule
+        // If the cell is an exit and contains a vehicle
         if (cell.getType() == CellType.EXIT && cell.isVehicle()) {
             Vehicle v = cell.getVehicle();
 
-            // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
+            // ⭐ LONG VEHICLES SAFETY: Head Filter ⭐
             if (v.getX() != x || v.getY() != y) return;
 
-            // On ne détruit pas la currentGrid ! On marque juste le véhicule pour la MovementRule
+            // We do not destroy the currentGrid! We just mark the vehicle for the MovementRule
             v.setExited(true);
         }
     }

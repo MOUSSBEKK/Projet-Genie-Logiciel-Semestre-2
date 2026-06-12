@@ -5,21 +5,21 @@ import modele.Grid;
 import modele.Vehicle;
 
 /**
- * Règle gérant la phase d'accélération du modèle de Nagel-Schreckenberg.
- * Si un véhicule a suffisamment d'espace libre devant lui, il augmente sa vitesse
- * jusqu'à atteindre sa vitesse maximale.
+ * Rule managing the acceleration phase of the Nagel-Schreckenberg model.
+ * If a vehicle has enough clear space ahead, it increases its speed
+ * until reaching its maximum speed.
  */
 public class AccelerationRule implements Rule {
 
     /**
-     * Tente d'accélérer le véhicule présent à la position donnée si la voie est dégagée.
-     * Cette méthode vérifie d'abord que nous traitons bien l'avant du véhicule
-     * (pour les véhicules multi-cases comme les camions ou bus).
+     * Tries to accelerate the vehicle at the given position if the lane is clear.
+     * This method first checks that we are dealing with the front of the vehicle
+     * (for multi-cell vehicles like trucks or buses).
      *
-     * @param currentGrid La grille actuelle de simulation.
-     * @param nextGrid    La grille du prochain état de simulation (non modifiée ici, l'accélération s'applique sur l'objet véhicule lui-même).
-     * @param x           Position longitudinale sur la voie.
-     * @param y           Index de la voie.
+     * @param currentGrid The current simulation grid.
+     * @param nextGrid    The grid of the next simulation state (not modified here, acceleration applies to the vehicle object itself).
+     * @param x           Longitudinal position on the lane.
+     * @param y           Lane index.
      */
     @Override
     public void apply(Grid currentGrid, Grid nextGrid, int x, int y) {
@@ -31,9 +31,9 @@ public class AccelerationRule implements Rule {
         if (v == null) return;
         int targetLane = v.getY();
 
-        // ⭐ SÉCURITÉ VÉHICULES LONGS : Filtre de la Tête ⭐
-        // Si la boucle passe sur le milieu ou l'arrière du véhicule long, on s'arrête.
-        // Cela évite que le véhicule n'accélère plusieurs fois par tour ou ne s'auto-détecte.
+        // ⭐ LONG VEHICLES SAFETY: Head Filter ⭐
+        // If the loop passes over the middle or rear of a long vehicle, we stop.
+        // This prevents the vehicle from accelerating multiple times per turn or auto-detecting itself.
         if (v.getX() != x) return;
         int currentSpeed = v.getSpeed();
         int acceleration = v.getAcceleration();
@@ -43,15 +43,15 @@ public class AccelerationRule implements Rule {
         int length = currentGrid.getLength();
         int distanceToAhead = 1;
 
-        // On observe les obstacles UNIQUEMENT dans la currentGrid depuis la case de la TÊTE (x)
+        // We observe obstacles ONLY in currentGrid starting from the HEAD cell (x)
         while (distanceToAhead <= L_sa && !currentGrid.getCells()[targetLane][(x + distanceToAhead) % length].isObstacle()) {
             distanceToAhead++;
         }
 
-        // --- ZONE D'ACCÉLÉRATION ---
+        // --- ACCELERATION ZONE ---
         if (distanceToAhead >= L_sa) {
-            // On met à jour directement la vitesse de l'objet véhicule.
-            // La DecelerationRule qui passera juste après dans la même boucle lira cette nouvelle valeur !
+            // We directly update the vehicle object's speed.
+            // DecelerationRule, which runs right after in the same loop, will read this new value!
             v.setSpeed(Math.min(currentSpeed + acceleration, maxSpeed));
         }
     }

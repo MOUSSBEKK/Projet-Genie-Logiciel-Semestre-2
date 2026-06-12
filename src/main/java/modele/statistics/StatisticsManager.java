@@ -8,32 +8,32 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Service ou classe de gestion des métriques rattaché en tant qu'Observateur.
- * Rassemble toutes les métriques implémentant {@link TrafficMetric} 
- * et s'assure qu'elles disposent bien des données nécessaires pour chaque tick
- * (UTILITY: parcours de la grille réalisé une seule fois ici pour éviter la redondance).
+ * Metric management class or service attached as an Observer.
+ * Gathers all metrics implementing {@link TrafficMetric} 
+ * and ensures they receive the necessary data for each tick
+ * (UTILITY: grid traversal is performed only once here to avoid redundancy).
  */
 public class StatisticsManager implements SimulationObserver {
     private final List<TrafficMetric> metrics = new ArrayList<>();
 
     /**
-     * Enregistre un nouveau type de métrique à suivre à chaque tick.
-     * @param metric Le composant implémentant TrafficMetric.
+     * Registers a new type of metric to track at each tick.
+     * @param metric The component implementing TrafficMetric.
      */
     public void registerMetric(TrafficMetric metric) {
         metrics.add(metric);
     }
 
     /**
-     * Extrait la liste brute de tous les véhicules sur la grille et déclenche 
-     * le calcul individuel de chaque métrique enregistrée.
+     * Extracts the raw list of all vehicles on the grid and triggers 
+     * the individual calculation of each registered metric.
      *
-     * @param tick Le numéro du tour venant de se terminer.
-     * @param grid L'état consolidé de l'automate calculé pour ce tick.
+     * @param tick The number of the turn that just completed.
+     * @param grid The consolidated state of the automaton calculated for this tick.
      */
     @Override
     public void onTickCompleted(int tick, Grid grid) {
-        // Utiliser un Set pour garantir l'unicité des véhicules
+        // Use a Set to guarantee the uniqueness of vehicles
         java.util.Set<Vehicle> uniqueVehicles = new java.util.HashSet<>();
         Cell[][] cells = grid.getCells();
         int totalCells = grid.getLength() * cells.length;
@@ -46,7 +46,7 @@ public class StatisticsManager implements SimulationObserver {
             }
         }
 
-        // Convertir en List pour respecter ton interface TrafficMetric
+        // Convert to a List to comply with your TrafficMetric interface
         List<Vehicle> activeVehicles = new ArrayList<>(uniqueVehicles);
 
         for (TrafficMetric metric : metrics) {
@@ -55,7 +55,7 @@ public class StatisticsManager implements SimulationObserver {
     }
 
     /**
-     * @return La liste complète de tous les objets de métriques enregistrés.
+     * @return The complete list of all registered metric objects.
      */
     public List<TrafficMetric> getMetrics() {
         return metrics;
