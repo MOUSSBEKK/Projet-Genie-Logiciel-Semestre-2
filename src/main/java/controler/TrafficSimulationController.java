@@ -31,19 +31,14 @@ public class TrafficSimulationController {
     private final double cellSize;
     private String currentTool = "CAR"; // Default tool
 
+    // Variables pour le mode "Pinceau" afin d'éviter de spammer la même case
+    private int lastPaintedLane = -1;
+    private int lastPaintedPos = -1;
+
     // Logical interval: 200 ms (5 frames par seconde pour la mise à jour logique)
     private final double updateIntervalNanos = 200_000_000;
 
     // --- CONSTRUCTOR ---
-    /**
-     * Initialise le contrôleur, connecte le modèle et les vues, et configure la boucle de jeu.
-     * Configure également le gestionnaire de statistiques avec ses différentes métriques.
-     *
-     * @param simulation Instance de la logique de simulation métier.
-     * @param grid       Données de configuration de la carte (véhicules, décor).
-     * @param view       Le canevas JavaFX pour le rendu graphique de la grille.
-     * @param cellSize   La taille visuelle d'une cellule en pixels.
-     */
     public TrafficSimulationController(Simulation simulation, Grid grid, TrafficCanvasView view, double cellSize) {
         this.simulation = simulation;
         this.grid = grid;
@@ -51,11 +46,8 @@ public class TrafficSimulationController {
         this.cellSize = cellSize;
 
         this.statsManager = new StatisticsManager();
-
         StatisticsConfigurator.configure(this.statsManager);
-
         this.simulation.addObserver(this.statsManager);
-
         this.statsView = new TrafficStatsView(this.statsManager);
 
         initLoop();
@@ -63,75 +55,95 @@ public class TrafficSimulationController {
     }
 
     /**
-     * Configure l'écouteur d'événements de clics de souris sur le canevas.
-     * Convertit les pixels cliqués en coordonnées de grille et y applique l'outil sélectionné
-     * par l'utilisateur (Placement de voiture, camion, bus, murs, etc.).
+     * Configure l'écouteur d'événements de la souris.
+     * Utilise Pressed et Dragged pour créer un effet "Pinceau".
      */
     private void initMouseInteraction() {
-        this.view.setOnMouseClicked(event -> {
-            // Convert pixels to grid coordinates
-            int pos = (int) (event.getX() / cellSize);
-            int lane = (int) (event.getY() / cellSize);
+        // 1. Quand on clique (le premier contact)
+        this.view.setOnMousePressed(event -> {
+            // On réinitialise les coordonnées de sécurité pour forcer l'action
+            lastPaintedLane = -1;
+            lastPaintedPos = -1;
+            applyTool(event.getX(), event.getY());
+        });
 
-            // Check if the click is within the grid boundaries
-            if (lane >= 0 && lane < grid.getCells().length && pos >= 0 && pos < grid.getLength()) {
+        // 2. Quand on maintient le clic et qu'on bouge la souris (le mode pinceau)
+        this.view.setOnMouseDragged(event -> {
+            applyTool(event.getX(), event.getY());
+        });
+    }
 
-                // On récupère le type de la cellule cliquée
-                modele.CellType typeCellule = grid.getCells()[lane][pos].getType();
+    /**
+     * Applique l'outil sélectionné aux coordonnées X et Y données.
+     */
+    private void applyTool(double x, double y) {
+        // Convertir les pixels en coordonnées de grille
+        int pos = (int) (x / cellSize);
+        int lane = (int) (y / cellSize);
 
-                // ⭐ GESTION DES VÉHICULES (CAR, TRUCK, BUS) ⭐
-                if ("CAR".equals(currentTool) || "TRUCK".equals(currentTool) || "BUS".equals(currentTool)) {
+        // Sécurité mode pinceau : si on est toujours sur la même case, on annule pour ne pas la surcharger
+        if (lane == lastPaintedLane && pos == lastPaintedPos) {
+            return;
+        }
 
-                    // On vérifie que la cellule est bien une route
-                    if (typeCellule == modele.CellType.ROAD) {
-                        if ("CAR".equals(currentTool)) {
-                            grid.placeCar(lane, pos, 0);
-                        } else if ("TRUCK".equals(currentTool)) {
-                            grid.placeTruck(lane, pos, 0);
-                        } else if ("BUS".equals(currentTool)) {
-                            grid.placeBus(lane, pos, 0);
-                        }
-                    } else {
-                        System.out.println("Impossible de placer un véhicule ici : la cellule n'est pas de type ROAD !");
+        // Vérifier si le clic est bien dans les limites de la grille
+        if (lane >= 0 && lane < grid.getCells().length && pos >= 0 && pos < grid.getLength()) {
+
+            // On enregistre cette case comme étant la dernière modifiée
+            lastPaintedLane = lane;
+            lastPaintedPos = pos;
+
+            modele.CellType typeCellule = grid.getCells()[lane][pos].getType();
+
+            // ⭐ GESTION DES VÉHICULES (CAR, TRUCK, BUS) ⭐
+            if ("CAR".equals(currentTool) || "TRUCK".equals(currentTool) || "BUS".equals(currentTool)) {
+
+                // On vérifie que la cellule est bien une route
+                if (typeCellule == modele.CellType.ROAD) {
+                    if ("CAR".equals(currentTool)) {
+                        grid.placeCar(lane, pos, 0);
+                    } else if ("TRUCK".equals(currentTool)) {
+                        grid.placeTruck(lane, pos, 0);
+                    } else if ("BUS".equals(currentTool)) {
+                        grid.placeBus(lane, pos, 0);
                     }
                 }
-
-                // --- OUTILS DE DÉCOR ---
-                else if ("ERASE".equals(currentTool)) {
-                    // LA GOMME ABSOLUE : Enlève la voiture ET remet de l'asphalte
-                    grid.removeCar(lane, pos);
-                    grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
-                } else if ("ROAD".equals(currentTool)) {
-                    grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
-                } else if ("GRASS".equals(currentTool)) {
-                    grid.removeCar(lane, pos); // Sécurité : on retire l'éventuel véhicule
-                    grid.getCells()[lane][pos].setType(modele.CellType.GRASS);
-                } else if ("WALL".equals(currentTool)) {
-                    grid.removeCar(lane, pos); // Sécurité : on retire l'éventuel véhicule
-                    grid.getCells()[lane][pos].setType(modele.CellType.WALL);
-                } else if ("ENTRY".equals(currentTool)) {
-                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY);
-                } else if ("EXIT".equals(currentTool)) {
-                    grid.getCells()[lane][pos].setType(modele.CellType.EXIT);
-                }
-
-                // ⭐ GÉNÉRATEURS SPÉCIFIQUES ⭐
-                else if ("ENTRY_AGRESSIVE".equals(currentTool)) {
-                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_AGRESSIVE);
-                } else if ("ENTRY_CALM".equals(currentTool)) {
-                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_CALM);
-                } else if ("ENTRY_PANICKED".equals(currentTool)) {
-                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_PANICKED);
-                } else if ("ENTRY_CRAZY".equals(currentTool)) {
-                    grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_CRAZY);
-                }
-
-                // Redraw immediately if the game is paused so we can see our clicks
-                if (isPaused()) {
-                    view.render(grid, 1.0);
-                }
             }
-        });
+
+            // --- OUTILS DE DÉCOR ---
+            else if ("ERASE".equals(currentTool)) {
+                grid.removeCar(lane, pos);
+                grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
+            } else if ("ROAD".equals(currentTool)) {
+                grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
+            } else if ("GRASS".equals(currentTool)) {
+                grid.removeCar(lane, pos);
+                grid.getCells()[lane][pos].setType(modele.CellType.GRASS);
+            } else if ("WALL".equals(currentTool)) {
+                grid.removeCar(lane, pos);
+                grid.getCells()[lane][pos].setType(modele.CellType.WALL);
+            } else if ("ENTRY".equals(currentTool)) {
+                grid.getCells()[lane][pos].setType(modele.CellType.ENTRY);
+            } else if ("EXIT".equals(currentTool)) {
+                grid.getCells()[lane][pos].setType(modele.CellType.EXIT);
+            }
+
+            // ⭐ GÉNÉRATEURS SPÉCIFIQUES ⭐
+            else if ("ENTRY_AGRESSIVE".equals(currentTool)) {
+                grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_AGRESSIVE);
+            } else if ("ENTRY_CALM".equals(currentTool)) {
+                grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_CALM);
+            } else if ("ENTRY_PANICKED".equals(currentTool)) {
+                grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_PANICKED);
+            } else if ("ENTRY_CRAZY".equals(currentTool)) {
+                grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_CRAZY);
+            }
+
+            // Redessiner immédiatement si le jeu est en pause
+            if (isPaused()) {
+                view.render(grid, 1.0);
+            }
+        }
     }
 
     public void setCurrentTool(String tool) {
@@ -151,7 +163,6 @@ public class TrafficSimulationController {
                 if (!isPaused) {
                     if (now - lastUpdate >= updateIntervalNanos) {
                         simulation.update(grid);
-                        // update graphics
                         statsView.updateRealTime(simulation.getCurrentTick(), statsManager);
                         lastUpdate = now;
                     }
