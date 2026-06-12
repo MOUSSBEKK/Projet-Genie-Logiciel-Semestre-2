@@ -76,16 +76,24 @@ public class TrafficSimulationController {
             // Check if the click is within the grid boundaries
             if (lane >= 0 && lane < grid.getCells().length && pos >= 0 && pos < grid.getLength()) {
 
-                // ⭐ NOUVEAU : Gestion du polymorphisme des véhicules ⭐
-                if ("CAR".equals(currentTool)) {
-                    // Attention: dans Grid, placeCar devra maintenant faire un "new Car(pos, lane, 0)"
-                    grid.placeCar(lane, pos, 0);
-                }  else if ("TRUCK".equals(currentTool)) {
-                    // À implémenter dans Grid -> instancie un new Truck(pos, lane, 0)
-                    grid.placeTruck(lane, pos, 0);
-                } else if ("BUS".equals(currentTool)) {
-                    // À implémenter dans Grid -> instancie un new Bus(pos, lane, 0)
-                    grid.placeBus(lane, pos, 0);
+                // On récupère le type de la cellule cliquée
+                modele.CellType typeCellule = grid.getCells()[lane][pos].getType();
+
+                // ⭐ GESTION DES VÉHICULES (CAR, TRUCK, BUS) ⭐
+                if ("CAR".equals(currentTool) || "TRUCK".equals(currentTool) || "BUS".equals(currentTool)) {
+
+                    // On vérifie que la cellule est bien une route
+                    if (typeCellule == modele.CellType.ROAD) {
+                        if ("CAR".equals(currentTool)) {
+                            grid.placeCar(lane, pos, 0);
+                        } else if ("TRUCK".equals(currentTool)) {
+                            grid.placeTruck(lane, pos, 0);
+                        } else if ("BUS".equals(currentTool)) {
+                            grid.placeBus(lane, pos, 0);
+                        }
+                    } else {
+                        System.out.println("Impossible de placer un véhicule ici : la cellule n'est pas de type ROAD !");
+                    }
                 }
 
                 // --- OUTILS DE DÉCOR ---
@@ -96,15 +104,18 @@ public class TrafficSimulationController {
                 } else if ("ROAD".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.ROAD);
                 } else if ("GRASS".equals(currentTool)) {
+                    grid.removeCar(lane, pos); // Sécurité : on retire l'éventuel véhicule
                     grid.getCells()[lane][pos].setType(modele.CellType.GRASS);
                 } else if ("WALL".equals(currentTool)) {
+                    grid.removeCar(lane, pos); // Sécurité : on retire l'éventuel véhicule
                     grid.getCells()[lane][pos].setType(modele.CellType.WALL);
                 } else if ("ENTRY".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.ENTRY);
                 } else if ("EXIT".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.EXIT);
                 }
-                // ⭐ NOUVEAU : Les générateurs spécifiques
+
+                // ⭐ GÉNÉRATEURS SPÉCIFIQUES ⭐
                 else if ("ENTRY_AGRESSIVE".equals(currentTool)) {
                     grid.getCells()[lane][pos].setType(modele.CellType.ENTRY_AGRESSIVE);
                 } else if ("ENTRY_CALM".equals(currentTool)) {
