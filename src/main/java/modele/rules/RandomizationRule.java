@@ -22,8 +22,8 @@ public class RandomizationRule implements Rule {
 
     /**
      * Applies the randomization rule.
-     * If the vehicle is in a clear situation but draws a value below `probaFreinage`,
-     * its speed is arbitrarily decreased. The probability can vary according to the `Behavior`.
+     * If the vehicle draws a value below `probaFreinage`, its speed is
+     * arbitrarily decreased. The probability can vary according to the `Behavior`.
      *
      * @param currentGrid The current grid.
      * @param nextGrid    Unmodified.
@@ -38,50 +38,39 @@ public class RandomizationRule implements Rule {
         Vehicle v = cell.getVehicle();
         if (v == null) return;
 
-        // Head Filter
+        // Head Filter : on applique la règle uniquement sur la case de tête du véhicule
         if (v.getX() != x || v.getY() != y) return;
-
-        int currentSpeed = v.getSpeed();
-        int acceleration = v.getAcceleration();
-        int L_sa = currentSpeed + acceleration + 1;
-
-        int length = currentGrid.getLength();
-        int distanceToAhead = 1;
-
-        while (distanceToAhead <= L_sa && !currentGrid.getCells()[y][(x + distanceToAhead) % length].isObstacle()) {
-            distanceToAhead++;
-        }
 
         // --- DETERMINATION OF PROBABILITY AND BRAKING FORCE ---
         double probaActuelle = probaFreinage;
-        int forceFreinage = acceleration; // Standard braking (losing 1 acceleration level)
+
+        // Le freinage aléatoire est mtn proportionnel à la vitesse actuelle.
+
+        int forceFreinage = (int) Math.ceil(v.getSpeed() / 2.0);
 
         switch (v.getBehavior()) {
             case PANICKED:
-                // The panicked driver brakes much more often (e.g., probability multiplied by 2.5, capped at 80%)
                 probaActuelle = Math.min(0.80, probaFreinage * 2.5);
                 break;
 
             case CRAZY:
-                // The crazy driver has a high probability of braking (e.g., 50%)
-                // But above all, they slam on the brakes: their braking force is multiplied
                 probaActuelle = 0.50;
-                forceFreinage = acceleration * 3; // Sudden, harsh braking
+                // Le fou pile sur les freins : il perd quasiment toute sa vitesse,
+                // qu'il soit en voiture, en bus ou en camion.
+                forceFreinage = Math.max(v.getSpeed() - 1, 1);
                 break;
 
             case DISTRACTED:
             case CALM:
             default:
-                // Standard behavior
                 break;
         }
 
         // --- RANDOM DECELERATION ---
-        if (distanceToAhead >= L_sa) {
-            if (Math.random() < probaActuelle) {
-                // Apply speed reduction according to the defined force
-                v.setSpeed(Math.max(v.getSpeed() - forceFreinage, 0));
-            }
+        // S'applique sans condition d'espace libre pour créer de véritables bouchons fantômes
+        if (Math.random() < probaActuelle) {
+            // Apply speed reduction according to the defined force, without going below 0
+            v.setSpeed(Math.max(v.getSpeed() - forceFreinage, 0));
         }
     }
 }
