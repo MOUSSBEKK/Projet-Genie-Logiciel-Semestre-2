@@ -48,19 +48,27 @@ public class GridGeometryController {
      * Creates a brand new grid, initializes it with default grass, and boots the workspace.
      */
     public void createNewGrid(int length, int lanes) {
-        Grid grid = new Grid(length, lanes);
-        grid.fillWithCellType(CellType.ROAD); // Logic moved to Model (DRY/SRP)
+        Grid grid = new Grid(length, lanes); // La grille va se brider toute seule si besoin
+        grid.fillWithCellType(CellType.ROAD);
 
-        app.launchSimulation(grid, length, lanes);
+        // CORRECTION : On récupère les dimensions sécurisées depuis la grille !
+        int safeLength = grid.getLength();
+        int safeLanes = grid.getLanes();
+
+        app.launchSimulation(grid, safeLength, safeLanes);
     }
 
     /**
      * Resizes an existing grid, safely shuts down the current loop, and reloads the environment.
      */
     public void resizeExistingGrid(TrafficSimulationController activeController, Grid grid, int newLength, int newLanes) {
-        activeController.stop(); // Prevents leaks before structural mutation
-        grid.resize(newLength, newLanes);
+        activeController.stop();
+        grid.resize(newLength, newLanes); // La grille se bride toute seule
 
-        app.launchSimulation(grid, newLength, newLanes);
+        // CORRECTION : On récupère les dimensions sécurisées depuis la grille !
+        int safeLength = grid.getLength();
+        int safeLanes = grid.getLanes();
+
+        app.launchSimulation(grid, safeLength, safeLanes);
     }
 }

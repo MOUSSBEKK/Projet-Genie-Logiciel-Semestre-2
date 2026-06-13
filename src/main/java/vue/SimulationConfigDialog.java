@@ -35,9 +35,13 @@ public class SimulationConfigDialog {
         gridPane.setHgap(10);
         gridPane.setVgap(10);
 
-        // Instantiate numerical spinners with bounds formatted as: (min, max, default)
-        Spinner<Integer> lengthSpinner = new Spinner<>(10, 200, 50);
-        Spinner<Integer> lanesSpinner = new Spinner<>(1, 10, 3);
+
+        Spinner<Integer> lengthSpinner = new Spinner<>(30, 2000, 50);
+        Spinner<Integer> lanesSpinner = new Spinner<>(1, 20, 3);
+
+        // Rend les champs éditables pour pouvoir taper au clavier
+        lengthSpinner.setEditable(true);
+        lanesSpinner.setEditable(true);
 
         // Populate the layout grid with descriptive labels and corresponding inputs
         gridPane.add(new Label("Road length (cells):"), 0, 0);

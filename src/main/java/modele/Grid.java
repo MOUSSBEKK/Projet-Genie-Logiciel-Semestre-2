@@ -13,6 +13,10 @@ public class Grid implements Serializable {
     private int laneCount;    // Number of lanes
     private Cell[][] cells;   // The matrix (Cellular automaton)
 
+  // Security out of memory
+    public static final int MAX_LENGTH = 300;
+    public static final int MAX_LANES = 20;
+
     /**
      * Initializes a new grid with a given length and number of lanes.
      * The grid is filled with empty cells by default.
@@ -21,8 +25,8 @@ public class Grid implements Serializable {
      * @param laneCount The number of lanes (vertical index).
      */
     public Grid(int length, int laneCount) {
-        this.length = length;
-        this.laneCount = laneCount;
+        this.length = Math.min(Math.max(length, 1), MAX_LENGTH);
+        this.laneCount = Math.min(Math.max(laneCount, 1), MAX_LANES);
         // Initialization of the 2D array [Lanes][Length]
         this.cells = new Cell[laneCount][length];
         reset(); // The grid is filled with empty cells
@@ -121,6 +125,9 @@ public class Grid implements Serializable {
      * @param newLaneCount Le nouveau nombre de voies.
      */
     public void resize(int newLength, int newLaneCount) {
+
+        newLength = Math.min(Math.max(newLength, 1), MAX_LENGTH);
+        newLaneCount = Math.min(Math.max(newLaneCount, 1), MAX_LANES);
         // 1. Création de la nouvelle matrice
         Cell[][] newCells = new Cell[newLaneCount][newLength];
 

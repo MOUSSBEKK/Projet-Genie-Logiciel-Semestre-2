@@ -60,10 +60,12 @@ public class VehicleCategoryMetric implements TrafficMetric {
             if (targetClass != null && targetClass.isInstance(v)) {
                 categoryCount++;
             }
+
         }
 
         if (mode == Mode.COUNT) {
             history.put(tick, categoryCount);
+
         } else if (mode == Mode.PERCENTAGE) {
             history.put(tick, (categoryCount / totalVehicles) * 100.0);
         }
