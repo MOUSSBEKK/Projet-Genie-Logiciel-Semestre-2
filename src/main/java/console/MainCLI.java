@@ -1,3 +1,5 @@
+package console;
+
 import modele.Cell;
 import modele.CellType;
 import modele.Grid;
