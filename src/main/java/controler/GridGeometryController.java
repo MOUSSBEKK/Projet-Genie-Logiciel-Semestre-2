@@ -3,6 +3,7 @@ package controler;
 import app.MainApp;
 import modele.CellType;
 import modele.Grid;
+import vue.SimulationConfigDialog;
 
 /**
  * Service class responsible for managing the lifecycle actions of the simulation grid.
@@ -13,6 +14,34 @@ public class GridGeometryController {
 
     public GridGeometryController(MainApp app) {
         this.app = app;
+    }
+
+    /**
+     * DRY Refactoring: Centralizes the creation prompt.
+     * Opens the configuration dialog and safely triggers the creation workflow.
+     */
+    public void requestAndCreateNewGrid() {
+        SimulationConfigDialog.show().ifPresent(dimensions -> {
+            int length = dimensions[0];
+            int lanes = dimensions[1];
+
+            // Appelle la méthode métier déjà existante dans ce contrôleur
+            this.createNewGrid(length, lanes);
+        });
+    }
+
+    /**
+     * DRY Refactoring: Centralizes the resize prompt.
+     * Opens the configuration dialog and safely triggers the resize workflow.
+     */
+    public void requestAndResizeGrid(TrafficSimulationController activeController, Grid activeGrid) {
+        SimulationConfigDialog.show().ifPresent(dimensions -> {
+            int newLength = dimensions[0];
+            int newLanes = dimensions[1];
+
+            // Appelle la méthode métier déjà existante dans ce contrôleur
+            this.resizeExistingGrid(activeController, activeGrid, newLength, newLanes);
+        });
     }
 
     /**

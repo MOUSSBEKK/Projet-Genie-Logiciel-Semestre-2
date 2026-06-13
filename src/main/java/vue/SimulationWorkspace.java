@@ -28,13 +28,13 @@ public class SimulationWorkspace {
      * user interface layout hierarchy for the active workspace stage.
      *
      * @param app                 the main application routing instance managing window stage transitions
-     * @param lifecycleController the active controller managing structural grid lifecycle actions
+     * @param gridGeometryController the active controller managing structural grid lifecycle actions
      * @param grid                the core grid database tracking road lanes and vehicle coordinates
      * @param length              the horizontal cell quantity representing road width
      * @param lanes               the vertical level quantity representing lane capacity counts
      * @return a fully populated, configured, and running active workspace {@link Scene}
      */
-    public static Scene createScene(MainApp app, GridGeometryController lifecycleController, Grid grid, int length, int lanes) {
+    public static Scene createScene(MainApp app, GridGeometryController gridGeometryController, Grid grid, int length, int lanes) {
         // Geometric cell rendering dimension scale factor
         double cellSize = 12.0;
 
@@ -79,29 +79,19 @@ public class SimulationWorkspace {
         controller.getStatsView().setPrefWidth(400);
 
         // --- CONTROL OPERATIONS PANEL TOOLBAR (Bottom Zone) ---
-        // Pass specialized controller instances and functional lambdas to fulfill SRP boundaries
         SimulationToolbar toolbar = new SimulationToolbar(
                 controller,
                 persistenceController,
                 simulation,
                 grid,
                 () -> {
-                    // Main Menu Callback: Stop background application threads before scene context mutations
                     controller.stop();
                     app.showMainMenu();
                 },
                 () -> {
-                    // Halt operations and properly prompt the dimension configuration modal
                     controller.setPaused(true);
 
-                    // Pure UI responsibility: Trigger the dialog inside the View package layer
-                    SimulationConfigDialog.show().ifPresent(dimensions -> {
-                        int newLength = dimensions[0];
-                        int newLanes = dimensions[1];
-
-                        // Controller Delegation: Delegate business model modification away from UI
-                        lifecycleController.resizeExistingGrid(controller, grid, newLength, newLanes);
-                    });
+                    gridGeometryController.requestAndResizeGrid(controller, grid);
                 }
         );
         root.setBottom(toolbar);

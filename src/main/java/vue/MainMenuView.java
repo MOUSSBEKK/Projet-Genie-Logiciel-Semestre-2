@@ -25,11 +25,11 @@ public class MainMenuView {
      * Sets up the layout container, typography, color schemes, and injects dependency controllers.
      *
      * @param app                 the main application router instance used to navigate scenes
-     * @param lifecycleController the dedicated controller handling simulation grid creation lifecycles
+     * @param gridGeometryController the dedicated controller handling simulation grid creation lifecycles
      * @param persistenceController the controller managing infrastructure storage and file operations
      * @return a fully constructed {@link Scene} containing the main menu interface
      */
-    public static Scene createScene(MainApp app, GridGeometryController lifecycleController, PersistenceController persistenceController) {
+    public static Scene createScene(MainApp app, GridGeometryController gridGeometryController, PersistenceController persistenceController) {
         // Vertical layout container with 25px spacing between components
         VBox menuRoot = new VBox(25);
         menuRoot.setAlignment(Pos.CENTER);
@@ -42,13 +42,7 @@ public class MainMenuView {
         // "New Simulation" action button configuration
         Button btnNewSim = createMenuButton("New Simulation (Empty)", "#16A085");
         btnNewSim.setOnAction(e -> {
-            // Pure UI Responsibility: Trigger the dialog inside the View package layer
-            SimulationConfigDialog.show().ifPresent(dimensions -> {
-                int length = dimensions[0];
-                int lanes = dimensions[1];
-
-                lifecycleController.createNewGrid(length, lanes);
-            });
+            gridGeometryController.requestAndCreateNewGrid();
         });
 
         // "Load Simulation" action button configuration
