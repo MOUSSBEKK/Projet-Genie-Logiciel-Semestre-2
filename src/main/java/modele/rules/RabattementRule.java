@@ -32,10 +32,10 @@ public class RabattementRule implements Rule {
         if (v.getX() != x) return;
         if (v.getY() !=y) return;
 
-        int rightLane = y - 1;
+        int rightLane = y + 1;
 
         // 1. Border check
-        if (rightLane < 0) return;
+        if (rightLane >= currentGrid.getCells().length) return;
 
         // 2. Side space check
         if (!isSideClear(currentGrid, rightLane, x, v.getLength())) return;

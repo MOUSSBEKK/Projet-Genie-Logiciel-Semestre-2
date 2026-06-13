@@ -32,10 +32,12 @@ public class ChangingLaneRule implements Rule {
         if (v.getX() != x) return;
         if(v.getY() !=y) return;
 
-        int targetLane = y + 1;
+
+
+        int targetLane = y - 1;
 
         // 1. Border check
-        if (targetLane >= currentGrid.getCells().length) return;
+        if (targetLane< 0) return;
 
         // 2. Check that the side area is clear
         if (!isSideClear(currentGrid, targetLane, x, v.getLength())) return;
@@ -81,10 +83,11 @@ public class ChangingLaneRule implements Rule {
             return true;
         }
 
-        // 2. Blocked by a slower vehicle
-        if (vehicleAhead != null && vehicleAhead.getSpeed() < v.getSpeed()) {
+
+        if (vehicleAhead != null && v.getSpeed() > distanceToAhead) {
             return true;
         }
+
 
         return false;
     }
