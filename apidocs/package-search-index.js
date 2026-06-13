@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"app"},{"l":"console"},{"l":"controler"},{"l":"io"},{"l":"modele"},{"l":"modele.rules"},{"l":"modele.statistics"},{"l":"vue"}];updateSearchResults();
