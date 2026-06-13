@@ -1,5 +1,6 @@
 package controler;
 
+import modele.Cell;
 import modele.CellType;
 import modele.Grid;
 
@@ -69,7 +70,6 @@ public class GridEditor {
             case "BUS":
                 if (currentType == CellType.ROAD) grid.placeBus(lane, pos, 0);
                 break;
-
             // --- ENVIRONMENTAL INFRASTRUCTURE ---
             case "ERASE":
             case "ROAD":

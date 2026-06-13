@@ -72,6 +72,37 @@ public class SimulationWorkspace {
                         "-fx-border-color: transparent;"
         );
 
+
+
+        canvasScrollPane.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, event -> {
+
+            // Si vous voulez obliger l'utilisateur à maintenir CTRL pour zoomer (décommentez la ligne du if)
+            // if (event.isControlDown()) {
+
+            double zoomFactor = 1.1; // Facteur d'intensité du zoom (10% par cran)
+            double currentScale = view.getScaleX();
+
+            if (event.getDeltaY() > 0) {
+                // Molette vers le haut = Zoom avant
+                view.setScaleX(currentScale * zoomFactor);
+                view.setScaleY(currentScale * zoomFactor);
+            } else if (event.getDeltaY() < 0) {
+                // Molette vers le bas = Zoom arrière
+                double newScale = currentScale / zoomFactor;
+                if (newScale > 0.1) { // Limite pour ne pas devenir minuscule/invisible
+                    view.setScaleX(newScale);
+                    view.setScaleY(newScale);
+                }
+            }
+
+            // Très important : empêche le ScrollPane d'utiliser la molette pour défiler la page de haut en bas
+            event.consume();
+
+            // }
+        });
+
+
+
         root.setCenter(canvasScrollPane);
 
         // --- TELEMETRY GRAPHICS & DATA SUMMARY (Right Zone) ---

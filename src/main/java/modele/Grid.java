@@ -54,6 +54,7 @@ public class Grid implements Serializable {
     }
 
 
+
     public void placeCar(int lane, int pos, int speed) {
         if (isValidPosition(lane, pos)) {
             Car car = new Car(pos, lane, speed);
@@ -74,6 +75,8 @@ public class Grid implements Serializable {
             addVehicleToCells(bus);
         }
     }
+
+
 
     // Internal utility method to centralize the cell occupation logic
     private void addVehicleToCells(Vehicle newVehicle) {
