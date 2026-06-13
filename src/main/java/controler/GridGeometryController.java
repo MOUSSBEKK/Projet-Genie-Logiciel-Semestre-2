@@ -49,7 +49,7 @@ public class GridGeometryController {
      */
     public void createNewGrid(int length, int lanes) {
         Grid grid = new Grid(length, lanes);
-        grid.fillWithCellType(CellType.GRASS); // Logic moved to Model (DRY/SRP)
+        grid.fillWithCellType(CellType.ROAD); // Logic moved to Model (DRY/SRP)
 
         app.launchSimulation(grid, length, lanes);
     }

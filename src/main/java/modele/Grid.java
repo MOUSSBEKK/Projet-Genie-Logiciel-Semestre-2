@@ -128,7 +128,7 @@ public class Grid implements Serializable {
         for (int l = 0; l < newLaneCount; l++) {
             for (int p = 0; p < newLength; p++) {
                 newCells[l][p] = new Cell(p, l);
-                newCells[l][p].setType(CellType.GRASS); // Tout est de l'herbe par défaut
+                newCells[l][p].setType(CellType.ROAD);
             }
         }
 
