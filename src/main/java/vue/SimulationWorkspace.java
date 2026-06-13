@@ -1,6 +1,8 @@
 package vue;
 
 import app.MainApp;
+import controler.GridGeometryController;
+import controler.PersistenceController;
 import controler.TrafficSimulationController;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -14,13 +16,10 @@ import modele.Simulation;
  * An orchestrator and structural assembly factory class responsible for generating
  * the simulation stage's workspace environment view.
  * <p>
- * This class instantiates the required MVC components (Model, View, Controller),
- * arranges the layout blocks (Canvas centerpiece, Right-side telemetry stats, and
- * Bottom utility toolbar), binds lifestyle engine lifecycle routines, and wraps
- * them inside a clean JavaFX {@link Scene}.
+ * This class instantiates the required MVC components, arranges the layout blocks
+ * (Canvas centerpiece, Right-side telemetry stats, and Bottom utility toolbar),
+ * injects the lifecycle control handlers, and wraps them inside a clean JavaFX {@link Scene}.
  * </p>
- * * @author YourName
- * @version 1.2
  */
 public class SimulationWorkspace {
 
@@ -28,13 +27,14 @@ public class SimulationWorkspace {
      * Instantiates the core simulation runtime dependencies and builds the structured
      * user interface layout hierarchy for the active workspace stage.
      *
-     * @param app    the main application routing instance managing window stage transitions
-     * @param grid   the core grid database tracking road lanes and vehicle coordinates
-     * @param length the horizontal cell quantity representing road width
-     * @param lanes  the vertical level quantity representing lane capacity counts
+     * @param app                 the main application routing instance managing window stage transitions
+     * @param lifecycleController the active controller managing structural grid lifecycle actions
+     * @param grid                the core grid database tracking road lanes and vehicle coordinates
+     * @param length              the horizontal cell quantity representing road width
+     * @param lanes               the vertical level quantity representing lane capacity counts
      * @return a fully populated, configured, and running active workspace {@link Scene}
      */
-    public static Scene createScene(MainApp app, Grid grid, int length, int lanes) {
+    public static Scene createScene(MainApp app, GridGeometryController lifecycleController, Grid grid, int length, int lanes) {
         // Geometric cell rendering dimension scale factor
         double cellSize = 12.0;
 
@@ -43,6 +43,10 @@ public class SimulationWorkspace {
         SimulationTheme theme = SimulationTheme.createModernTheme();
         TrafficCanvasView view = new TrafficCanvasView(length, lanes, cellSize, theme);
         TrafficSimulationController controller = new TrafficSimulationController(simulation, grid, view, cellSize);
+
+        // --- INFRASTRUCTURE SERVICES SETUP ---
+        PersistenceDialogService dialogueService = new PersistenceDialogService();
+        PersistenceController persistenceController = new PersistenceController(app, dialogueService);
 
         // Core layout border wrapper node
         BorderPane root = new BorderPane();
@@ -75,9 +79,10 @@ public class SimulationWorkspace {
         controller.getStatsView().setPrefWidth(400);
 
         // --- CONTROL OPERATIONS PANEL TOOLBAR (Bottom Zone) ---
-        // Pass functional lambda expressions to decouple workspace lifecycle from core components
+        // Pass specialized controller instances and functional lambdas to fulfill SRP boundaries
         SimulationToolbar toolbar = new SimulationToolbar(
                 controller,
+                persistenceController,
                 simulation,
                 grid,
                 () -> {
@@ -86,9 +91,17 @@ public class SimulationWorkspace {
                     app.showMainMenu();
                 },
                 () -> {
-                    // Resize Callback: Halt operations and prompt custom layout configuration modal
+                    // Halt operations and properly prompt the dimension configuration modal
                     controller.setPaused(true);
-                    GridGeometryHandler.handleResizePrompt(app, controller, grid);
+
+                    // Pure UI responsibility: Trigger the dialog inside the View package layer
+                    SimulationConfigDialog.show().ifPresent(dimensions -> {
+                        int newLength = dimensions[0];
+                        int newLanes = dimensions[1];
+
+                        // Controller Delegation: Delegate business model modification away from UI
+                        lifecycleController.resizeExistingGrid(controller, grid, newLength, newLanes);
+                    });
                 }
         );
         root.setBottom(toolbar);

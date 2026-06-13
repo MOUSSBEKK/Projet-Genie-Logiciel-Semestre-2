@@ -1,5 +1,6 @@
 package vue;
 
+import controler.PersistenceController;
 import controler.TrafficSimulationController;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -9,28 +10,33 @@ import modele.Grid;
 import modele.Simulation;
 
 /**
- * A custom control panel component that extends {@link ScrollPane}.
- * This toolbar contains drawing editor utilities (toggle buttons for vehicles and road cells)
- * as well as environment control hooks (simulation variables, engine speeds, and actions).
+ * A custom control panel component extending {@link ScrollPane}.
  * <p>
- * It acts purely as a View layout container within the MVC architecture, delegating
- * operational behaviors to callbacks or directly to the controller layer.
+ * This toolbar acts strictly as a visual presentation container within the MVC architecture.
+ * It complies with the Single Responsibility Principle (SRP) by offloading structural behaviors,
+ * model data mutations, and infrastructure persistence tasks directly to dedicated controllers
+ * or encapsulated execution hooks.
  * </p>
- * * @author YourName
- * @version 1.2
  */
 public class SimulationToolbar extends ScrollPane {
 
     /**
      * Constructs and initializes the layout, styling, drawing tool toggles, and parameter sliders.
      *
-     * @param controller   the central controller running the simulation lifecycle loop
-     * @param simulation   the active simulation model state wrapper
-     * @param grid         the layout board model tracking spatial configurations
-     * @param onReturnMenu a callback task triggered when returning to the landing view
-     * @param onResize     a callback task triggered when requesting a workspace dimension update
+     * @param controller            the central controller running the simulation lifecycle loop
+     * @param persistenceController the controller managing infrastructure storage transactions
+     * @param simulation            the active simulation model state wrapper
+     * @param grid                  the layout board model tracking spatial configurations
+     * @param onReturnMenu          a callback task triggered when returning to the landing view
+     * @param onResize              a callback task triggered when requesting a workspace dimension update
      */
-    public SimulationToolbar(TrafficSimulationController controller, Simulation simulation, Grid grid, Runnable onReturnMenu, Runnable onResize) {
+    public SimulationToolbar(TrafficSimulationController controller,
+                             PersistenceController persistenceController,
+                             Simulation simulation,
+                             Grid grid,
+                             Runnable onReturnMenu,
+                             Runnable onResize) {
+
         // Vertical container hosting both the tools row and the controls row
         VBox toolbar = new VBox(10);
         toolbar.setAlignment(Pos.CENTER);
@@ -80,6 +86,7 @@ public class SimulationToolbar extends ScrollPane {
         probaSlider.setStyle("-fx-cursor: hand;");
         probaSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             double proba = newVal.doubleValue();
+            // Delegated to simulation model through direct method hook
             simulation.setProbabiliteFreinage(proba);
             probaLabel.setText(String.format("Braking: %.0f%%", proba * 100));
         });
@@ -92,6 +99,8 @@ public class SimulationToolbar extends ScrollPane {
         spawnSlider.setStyle("-fx-cursor: hand;");
         spawnSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
             double taux = newVal.doubleValue();
+            // TODO: Ideally move this global static mutator 'EntryRule.setTauxApparition'
+            // inside a dedicated SimulationConfig service or Controller to avoid static coupling.
             modele.rules.EntryRule.setTauxApparition(taux);
             spawnLabel.setText(String.format("Spawn: %.0f%%", taux * 100));
         });
@@ -116,7 +125,7 @@ public class SimulationToolbar extends ScrollPane {
         btnStep.setOnAction(e -> controller.step());
 
         Button btnSave = createStyledButton("Save", "#27AE60");
-        btnSave.setOnAction(e -> SimulationPersistenceHandler.handleSave(grid));
+        btnSave.setOnAction(e -> persistenceController.handleSaveSimulation(grid));
 
         Button btnMenu = createStyledButton("Main Menu", "#C0392B");
         btnMenu.setOnAction(e -> onReturnMenu.run());
@@ -132,7 +141,7 @@ public class SimulationToolbar extends ScrollPane {
     }
 
     /**
-     * Factory method intended to simplify explicit theme coloring on uniform control actions.
+     * Factory method intended to simplify explicit theme coloring on uniform control actions
      *
      * @param text     the label text displayed on the surface of the button
      * @param colorHex a hex color token defining the -fx-base style attribute

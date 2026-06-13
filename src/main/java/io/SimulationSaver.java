@@ -1,4 +1,6 @@
-package modele;
+package io;
+
+import modele.Grid;
 
 import java.io.*;
 import java.util.ArrayList;

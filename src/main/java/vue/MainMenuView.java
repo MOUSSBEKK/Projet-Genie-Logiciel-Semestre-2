@@ -1,6 +1,8 @@
 package vue;
 
 import app.MainApp;
+import controler.GridGeometryController;
+import controler.PersistenceController;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -9,23 +11,25 @@ import javafx.scene.layout.VBox;
 
 /**
  * Visual representation of the application's home screen / main landing menu.
- * This class is strictly responsible for layout construction and binding UI actions
- * to their respective functional service handlers.
- * * It complies with the Single Responsibility Principle (SRP) by isolating the
- * presentation of the menu from the underlying routing logic and data persistence.
- * * @author YourName
- * @version 1.1
+ * <p>
+ * This class complies with the Single Responsibility Principle (SRP) by isolating the
+ * presentation layout of the main menu from any instantiation rules, workflow routers,
+ * or infrastructure I/O interactions. It gathers user input data via dialog triggers
+ * and immediately delegates the payload execution downstream to a specialized controller.
+ * </p>
  */
 public class MainMenuView {
 
     /**
      * Constructs and configures the main menu scene layout.
-     * Sets up the layout container, typography, color schemes, and user action hooks.
+     * Sets up the layout container, typography, color schemes, and injects dependency controllers.
      *
-     * @param app the main application router instance used to navigate scenes
+     * @param app                 the main application router instance used to navigate scenes
+     * @param lifecycleController the dedicated controller handling simulation grid creation lifecycles
+     * @param persistenceController the controller managing infrastructure storage and file operations
      * @return a fully constructed {@link Scene} containing the main menu interface
      */
-    public static Scene createScene(MainApp app) {
+    public static Scene createScene(MainApp app, GridGeometryController lifecycleController, PersistenceController persistenceController) {
         // Vertical layout container with 25px spacing between components
         VBox menuRoot = new VBox(25);
         menuRoot.setAlignment(Pos.CENTER);
@@ -37,11 +41,22 @@ public class MainMenuView {
 
         // "New Simulation" action button configuration
         Button btnNewSim = createMenuButton("New Simulation (Empty)", "#16A085");
-        btnNewSim.setOnAction(e -> GridGeometryHandler.handleCreateNewPrompt(app));
+        btnNewSim.setOnAction(e -> {
+            // Pure UI Responsibility: Trigger the dialog inside the View package layer
+            SimulationConfigDialog.show().ifPresent(dimensions -> {
+                int length = dimensions[0];
+                int lanes = dimensions[1];
+
+                lifecycleController.createNewGrid(length, lanes);
+            });
+        });
 
         // "Load Simulation" action button configuration
         Button btnLoadSim = createMenuButton("Load Simulation", "#3498DB");
-        btnLoadSim.setOnAction(e -> SimulationPersistenceHandler.handleLoad(app));
+        btnLoadSim.setOnAction(e -> {
+            // FIX (SRP/DIP): Triggers the file selection, model loading and routing workflow via controller delegation
+            persistenceController.handleLoadSimulation();
+        });
 
         // Populate the root container with styled elements
         menuRoot.getChildren().addAll(titleLabel, btnNewSim, btnLoadSim);

@@ -1,9 +1,13 @@
 package app;
 
+import controler.GridGeometryController;
+import controler.PersistenceController; // Added import
 import javafx.application.Application;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 import modele.Grid;
 import vue.MainMenuView;
+import vue.PersistenceDialogService; // Added import
 import vue.SimulationWorkspace;
 
 /**
@@ -11,15 +15,21 @@ import vue.SimulationWorkspace;
  * This class extends the JavaFX {@link Application} and serves as the primary
  * scene router, managing the orchestration and transitions between the main menu
  * and the simulation workspaces.
- * * It respects the Single Responsibility Principle (SRP) by delegating view
+ * <p>
+ * It respects the Single Responsibility Principle (SRP) by delegating view
  * construction and business logic to specialized handlers and workspace components.
- * * @author YourName
- * @version 1.1
+ * </p>
+ * @author YourName
+ * @version 2.2
  */
 public class MainApp extends Application {
 
     /** The primary stage window provided by the JavaFX runtime environment. */
     private Stage primaryStage;
+    /** The controller used to create and resize grid. */
+    private GridGeometryController gridGeometryController;
+    /** The centralized controller managing data persistence operations. */
+    private PersistenceController persistenceController;
 
     /**
      * Initializes the application window, sets the default configuration,
@@ -32,6 +42,13 @@ public class MainApp extends Application {
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
         this.primaryStage.setTitle("Traffic Simulator");
+
+        // Instantiating the core business structural controllers (SOLID Architecture)
+        this.gridGeometryController = new GridGeometryController(this);
+
+        // FIX: Creating centralized persistence service layers at initialization
+        PersistenceDialogService dialogService = new PersistenceDialogService();
+        this.persistenceController = new PersistenceController(this, dialogService);
 
         // Load and show the initial landing screen
         showMainMenu();
@@ -46,8 +63,10 @@ public class MainApp extends Application {
      * Switches the primary stage content to the MainMenuView layout.
      */
     public void showMainMenu() {
-        // Create the scene via the specialized menu view component
-        primaryStage.setScene(MainMenuView.createScene(this));
+        Scene menuScene = MainMenuView.createScene(this, this.gridGeometryController, this.persistenceController);
+
+        // Binding the freshly generated scene context to the primary window stage
+        primaryStage.setScene(menuScene);
         primaryStage.setFullScreen(true);
     }
 
@@ -60,9 +79,12 @@ public class MainApp extends Application {
      * @param lanes  the vertical dimension (number of lanes) of the road
      */
     public void launchSimulation(Grid grid, int length, int lanes) {
-        // Construct and display the workspace layout passing this instance as a router
-        primaryStage.setScene(SimulationWorkspace.createScene(this, grid, length, lanes));
-        primaryStage.setFullScreen(true);
+        Scene simScene = SimulationWorkspace.createScene(this, this.gridGeometryController, grid, length, lanes);
+
+        primaryStage.setScene(simScene);
+        primaryStage.setTitle("Traffic Simulator - Active Workspace");
+        primaryStage.setFullScreen(true); // Ensuring full screen propagates to workspace changes
+        primaryStage.show();
     }
 
     /**

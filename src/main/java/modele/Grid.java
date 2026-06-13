@@ -27,6 +27,15 @@ public class Grid implements Serializable {
         this.cells = new Cell[laneCount][length];
         reset(); // The grid is filled with empty cells
     }
+
+    public void fillWithCellType(CellType type) {
+        for (int l = 0; l < this.laneCount; l++) {
+            for (int p = 0; p < this.length; p++) {
+                this.cells[l][p].setType(type);
+            }
+        }
+    }
+
     public int getLanes(){
         return laneCount;
     }
