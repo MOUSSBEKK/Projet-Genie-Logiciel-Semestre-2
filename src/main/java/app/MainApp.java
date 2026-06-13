@@ -1,8 +1,10 @@
-package vue;
+package app;
 
 import javafx.application.Application;
 import javafx.stage.Stage;
 import modele.Grid;
+import vue.MainMenuView;
+import vue.SimulationWorkspace;
 
 /**
  * The main entry point of the Traffic Simulator application.

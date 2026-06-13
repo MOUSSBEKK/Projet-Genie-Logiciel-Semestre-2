@@ -1,5 +1,6 @@
 package vue;
 
+import app.MainApp;
 import controler.TrafficSimulationController;
 import modele.CellType;
 import modele.Grid;

@@ -1,5 +1,6 @@
 package vue;
 
+import app.MainApp;
 import controler.TrafficSimulationController;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
